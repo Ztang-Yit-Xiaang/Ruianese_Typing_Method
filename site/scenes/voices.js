@@ -55,7 +55,7 @@ const riverVoice = (() => {
       }
     }catch{}
   }
-  const ready=fetch("scenes/voices.json?v=jjyu5").then(r=>r.json()).then(data=>{
+  const ready=fetch("scenes/voices.json?v=boat-yu5").then(r=>r.json()).then(data=>{
     for(const tone of words){
       const value=data[tone.reading];
       if(typeof value==="string" && value.startsWith("data:audio/wav;base64,")) shared[tone.reading]=value;
