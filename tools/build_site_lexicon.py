@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Build site/data/lexicon.json from rime/ruianese*.dict.yaml files.
-Standard library only.
+Usage: python3 tools/build_site_lexicon.py [rime-directory]
 """
 import glob
 import json
@@ -56,7 +56,7 @@ def parse_dict_file(filepath):
 
 def main():
     base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-    rime_dir = os.path.join(base_dir, 'rime')
+    rime_dir = sys.argv[1] if len(sys.argv) > 1 else os.path.join(base_dir, 'rime')
     output_path = os.path.join(base_dir, 'site', 'data', 'lexicon.json')
 
     dict_pattern = os.path.join(rime_dir, 'ruianese*.dict.yaml')
@@ -65,6 +65,8 @@ def main():
     exclude_file = os.path.join(rime_dir, 'ruianese.dict.yaml')
     target_files = [f for f in dict_files if os.path.abspath(f) != os.path.abspath(exclude_file)]
 
+    if not target_files:
+        sys.exit(f"No Ruianese dictionaries found in {rime_dir}")
     merged = {}
     for filepath in target_files:
         file_entries = parse_dict_file(filepath)

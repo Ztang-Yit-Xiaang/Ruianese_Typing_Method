@@ -30,6 +30,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # Keep the web keyboard aligned with the recorded daily-speech examples.
+      # The original download still uses the dictionary spellings from main.
+      - name: Check out everyday readings
+        uses: actions/checkout@v4
+        with:
+          ref: 82fd4e6864f8f75e2db140e7c2eb7659e6194c46
+          path: .daily
+          sparse-checkout: rime
+          persist-credentials: false
+
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
@@ -49,11 +59,12 @@ jobs:
       - name: Assemble site (keyboard site at /, collector at /collect/)
         working-directory: .
         run: |
-          python3 tools/build_site_lexicon.py
+          python3 tools/build_site_lexicon.py .daily/rime
           mkdir -p _site/keyboard
           cp -R site/. _site/
           cp -R speech-collector/frontend/dist _site/collect
           (cd rime && zip -qr ../_site/ruianese-rime.zip .)
+          (cd .daily/rime && zip -qr ../../_site/ruianese-daily.zip .)
           # The site briefly lived at /keyboard/; send old links home.
           printf '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=../"><link rel="canonical" href="../"><a href="../">瑞安話輸入法</a>' > _site/keyboard/index.html
 

@@ -1,0 +1,223 @@
+// Scene position follows native scroll. Local movement keeps its own clock so a
+// stationary reader can still watch the boatman, birds and ripples.
+const {renderDay, pauseDay} = (() => {
+  const canvas = $("day-film"), ctx = canvas.getContext("2d", {alpha:false});
+  const draw = createEstuary((width,height) => {
+    const sheet = document.createElement("canvas");
+    sheet.width = width;
+    sheet.height = height;
+    return sheet;
+  }, Path2D);
+  const screen = canvas.parentElement, info = screen.querySelector(".day-info");
+  const controls = screen.querySelector(".day-controls"), toggle = $("day-toggle");
+  const moments = [...info.querySelectorAll(".moment")], takes = [...controls.querySelectorAll(".take")];
+  const player = $("ink-player"), video = player.querySelector("video");
+  const duration = createEstuary.duration, starts = moments.map(el => Number(el.dataset.time)/duration);
+  let position = 0, seconds = 0, prev = 0, frame = 0, visible = true, moving = false;
+  const strip=$("tone-strip"), examples=[...strip.querySelectorAll("button")];
+  let selected=-1, voiceProgress=null, inTones=false;
+  function showTone(time) {
+    const {tone,index}=riverToneAt(time);
+    const inPassage=time>=30 && time<49.6;
+    if(inPassage && (selected!==index || !inTones))matchReading(tone.glyph);
+    inTones=inPassage;
+    if(selected===index)return;
+    selected=index;
+    const numeral="一二三四五六七八"[tone.number-1];
+    $("tone-name").innerHTML='<span class="zh">第'+numeral+'調 · '+tone.zh+'</span><span class="en">Tone '+tone.number+' · '+tone.en+'</span> '+tone.pitch;
+    $("tone-glyph").textContent=tone.glyph;
+    $("tone-reading").textContent=tone.label;
+    examples.forEach((button,i)=>button.setAttribute("aria-pressed",i===index));
+    riverVoice.update();
+  }
+  examples.forEach((button,i)=>{
+    button.onclick=()=>{
+      pauseDay();
+      const tone=passageTones[i];
+      // Hold the finished contour while the audio clock moves its marker.
+      drawn=position=(35.55+i*2)/duration;
+      speed=0;
+      go(position);
+      showTone(position*duration);
+      riverVoice.play(tone,p=>{voiceProgress=p;refresh();});
+    };
+  });
+  $("replay-tone").onclick=()=>examples[selected]?.click();
+  let drawn = -1, openingSpace = 1, speed = 0;
+  const intro = document.querySelector(".intro");
+  let x = 0, y = 0, aimX = 0, aimY = 0, playback = 0, expected = 0, returnTo = 0;
+
+  // Keep the backing store proportional to the stage even in portrait.
+  function resizeFilm() {
+    const w=screen.clientWidth, h=screen.clientHeight;
+    const scale=Math.min(2,devicePixelRatio,2200/Math.max(w,h));
+    if(!w || !h) return;
+    openingSpace=1-(intro.offsetTop+intro.offsetHeight)/h;
+    canvas.width=Math.round(w*scale);
+    canvas.height=Math.round(h*scale);
+    refresh();
+  }
+  if ("ResizeObserver" in window) {
+    const sizes=new ResizeObserver(resizeFilm);
+    sizes.observe(screen);
+    sizes.observe(intro);
+  }
+  else window.addEventListener("resize",resizeFilm);
+  resizeFilm();
+
+  function animate(now) {
+    frame = 0;
+    if (!visible || document.hidden || player.open) return;
+    if (!prev || now-prev >= 1000/32 || position !== drawn || !moving) {
+      const dt = prev ? Math.min(.08,(now-prev)/1000) : 0;
+      if (moving) seconds += dt;
+      prev = now;
+      x += (aimX-x)*.18;
+      y += (aimY-y)*.18;
+      // Ease wheel steps without intercepting native scrolling. Anchor jumps,
+      // reduced motion and the end of the film must land on the exact frame.
+      const delta = position-drawn;
+      if (moving && !playback && Math.abs(delta)<.21 && Math.abs(delta)>.0001) {
+        // Critically damped follow. Preserve the velocity across wheel events
+        // to avoid a fresh burst of speed on every tick of a mouse wheel.
+        const rate=22, decay=Math.exp(-rate*dt);
+        const slope=speed-rate*delta;
+        drawn=position+(-delta+slope*dt)*decay;
+        speed=(speed-rate*slope*dt)*decay;
+      } else {
+        drawn=position;
+        speed=0;
+      }
+      showTone(drawn*duration);
+      draw(ctx,drawn,seconds,x,y,canvas.width,canvas.height,openingSpace,voiceProgress);
+    }
+    if (moving) frame = requestAnimationFrame(animate);
+  }
+  function refresh() {
+    if (!frame) frame = requestAnimationFrame(animate);
+  }
+  function pauseDay() {
+    cancelAnimationFrame(playback);
+    playback = 0;
+    toggle.classList.remove("playing");
+  }
+  function go(p) {
+    if(voiceProgress!==null){
+      riverVoice.stop();
+      voiceProgress=null;
+    }
+    const {start,film} = measureJourney();
+    window.scrollTo({top:start + p*film,behavior:"instant"});
+    expected = scrollY;
+  }
+  function play() {
+    const from = position >= .995 ? 4.4/duration : position;
+    const began = performance.now();
+    expected = scrollY;
+    function advance(now) {
+      if (Math.abs(scrollY-expected)>1) return pauseDay();
+      const p = Math.min(1,from+(now-began)/(duration*1000));
+      go(p);
+      if (p < 1) playback = requestAnimationFrame(advance);
+      else pauseDay();
+    }
+    toggle.classList.add("playing");
+    playback = requestAnimationFrame(advance);
+  }
+  function watch() {
+    pauseDay();
+    riverVoice.stop();
+    player.showModal();
+    video.currentTime = 0;
+    video.play().catch(()=>{}); // Native playback controls remain available.
+  }
+  $("close-ink").onclick = () => player.close();
+  player.addEventListener("close", () => { video.pause(); refresh(); });
+  $("day-expand").onclick = watch;
+  toggle.onclick = () => playback ? pauseDay() : play();
+  takes.forEach((take,i) => {
+    take.onclick = () => {
+      pauseDay();
+      go([5,10,25.5,33][i]/duration);
+    };
+  });
+  info.querySelectorAll("[data-sample]").forEach(button => {
+    button.onclick = () => {
+      pauseDay();
+      returnTo = position;
+      practice(button.dataset.sample,button.dataset.glyph);
+      $("return-scene").hidden = true;
+      $("back-to-film").hidden = false;
+      document.querySelector(".demo").scrollIntoView({block:"center"});
+    };
+  });
+  $("back-to-film").onclick = () => {
+    go(returnTo);
+    requestAnimationFrame(()=>toggle.focus({preventScroll:true}));
+  };
+  document.querySelector('nav a[href="#day"]').addEventListener("click",event=>{
+    if (!$("top").classList.contains("rolling")) {
+      event.preventDefault();
+      watch();
+    }
+  });
+  for (const type of ["wheel","touchstart","pointerdown","keydown","resize","hashchange"]) {
+    window.addEventListener(type,event=>{
+      if (!event.composedPath().includes(toggle) || type==="wheel") pauseDay();
+    },{passive:true});
+  }
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry])=>{
+      visible = entry.isIntersecting;
+      if (visible) refresh();
+      else pauseDay();
+    }).observe(screen);
+  }
+  document.addEventListener("visibilitychange",()=>{
+    if (document.hidden) pauseDay();
+    else refresh();
+  });
+
+  function renderDay(p,phase,mx,my,linked) {
+    if(voiceProgress!==null && Math.abs(scrollY-expected)>1){
+      riverVoice.stop();
+      voiceProgress=null;
+    }
+    position = p;
+    aimX = mx;
+    aimY = my;
+    moving = linked && phase < 1;
+    if (!moving) { x=0; y=0; pauseDay(); }
+    refresh();
+    const time = p*duration;
+    const show = ramp((time-2.88)/1.44)*(1-ramp(phase/.27));
+    const cut = Math.min(...starts.slice(1).map(start=>Math.abs(p-start)*duration));
+    const passage = ramp((time-10.5)/1.55)*(1-ramp((time-22)/1.8));
+    const wordsVisible=1-ramp((time-49.6)/1.2);
+    const caption = wordsVisible*show*ramp(cut/1.25)*(1-passage)*(time<8?1-ramp((time-5.42)/1.34):1);
+    screen.classList.toggle("canal",p>=starts[1]);
+    screen.classList.toggle("tone-ending",p>=starts[3]);
+    nav.classList.toggle("immersed",linked && time>7.8 && phase<.22);
+    screen.style.setProperty("--river",ramp((time-5.76)/3.24)*show);
+    canvas.style.opacity = 1 - ramp(phase*1.5);
+    const reveal=wordsVisible*show*ramp((time-30.6)/1.65);
+    strip.style.opacity=reveal;
+    strip.inert=reveal<.1;
+    info.inert = caption < .05;
+    controls.inert = show < .05;
+    info.style.opacity = caption;
+    info.style.translate = "0 " + (1-caption)*18 + "px";
+    controls.style.opacity = show;
+    moments.forEach((moment,i)=>{
+      const end=starts[i+1]??1;
+      const active=p>=starts[i] && (p<end || end===1);
+      moment.hidden=!active;
+      if (active !== takes[i].hasAttribute("aria-current")) {
+        if (active) takes[i].setAttribute("aria-current","step");
+        else takes[i].removeAttribute("aria-current");
+      }
+      takes[i].style.setProperty("--fill",Math.min(1,Math.max(0,(p-starts[i])/(end-starts[i]))));
+    });
+  }
+  return {renderDay,pauseDay};
+})();
