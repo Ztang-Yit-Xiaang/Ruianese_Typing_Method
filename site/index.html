@@ -51,7 +51,7 @@
         </div>
         <div class="moment" data-time="8" hidden>
           <p><span class="zh">午後 · 溫瑞塘河</span><span class="en">Afternoon · Wenruitang River</span></p>
-          <button data-sample="jjia" data-glyph="橋">橋<code>jjia⁵</code><small><span class="zh">試打</span><span class="en">Try “bridge”</span> ↗</small></button>
+          <button data-sample="jjyu" data-glyph="橋">橋<code>jjyu⁵</code><small><span class="zh">試打</span><span class="en">Try “bridge”</span> ↗</small></button>
         </div>
         <div class="moment" data-time="23" hidden>
           <p><span class="zh">薄暮 · 塘河老街</span><span class="en">Dusk · Old river street</span></p>
@@ -158,8 +158,8 @@
     <b id="ink-title"><span class="zh">瑞安映像</span><span class="en">A day in Rui’an</span></b>
     <button id="close-ink"><span class="zh">關閉</span><span class="en">Close</span> ×</button>
   </div>
-  <video src="scenes/ruian-ink.mp4?v=river-voice" preload="none" playsinline controls muted></video>
-  <a href="scenes/ruian-ink.mp4?v=river-voice" download><span class="zh">下載短片</span><span class="en">Download film</span> ↓</a>
+  <video src="scenes/ruian-ink.mp4?v=jjyu5" preload="none" playsinline controls muted></video>
+  <a href="scenes/ruian-ink.mp4?v=jjyu5" download><span class="zh">下載短片</span><span class="en">Download film</span> ↓</a>
 </dialog>
 
 <dialog id="film" aria-labelledby="film-title">
@@ -180,7 +180,7 @@
         <p class="sub"><span class="zh">照讀音打拼音，聲調可以省略。選一個例字，看看它在候選字的哪個位置。</span><span class="en">Type a reading without tones, or choose an example to find its position in the candidate list.</span></p>
         <div class="examples">
           <button data-sample="seu">水<code>seu²</code></button>
-          <button data-sample="jjia">橋<code>jjia⁵</code></button>
+          <button data-sample="jjyu">橋<code>jjyu⁵</code></button>
           <button data-sample="seu">書<code>seu¹</code></button>
           <button data-sample="hhu">話<code>hhu⁷</code></button>
         </div>
@@ -233,7 +233,7 @@
     <div>
       <div class="eyebrow"><span class="zh">拼音方案</span><span class="en">Spelling</span></div>
       <h2><span class="zh">聲母、韻母與聲調</span><span class="en">How to spell a syllable</span></h2>
-      <p class="sub"><span class="zh">八個字，八個聲調。選一個字，再點聲母、韻母或聲調，對照下方的讀音表。</span><span class="en">Each character represents one of eight tones. Choose one, then select its initial, final or tone to explore the tables.</span></p>
+      <p class="sub"><span class="zh">這裡採用瑞安話口語版拼音。選一個字，再點聲母、韻母或聲調，對照下方的讀音表。</span><span class="en">These eight tones use the everyday Ruianese spelling system. Choose one, then select its initial, final or tone to explore the tables.</span></p>
       <div id="spelling-words" class="river-words" role="group" aria-label="瑞安八調 · Eight tones"></div>
       <div class="voice-tools"><span class="voice-status" id="spelling-words-status"></span>
           <button data-record="spelling-words" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v4m-4 0h8"/></svg><span class="zh">錄製八調</span><span class="en">Record</span></button>
@@ -285,8 +285,8 @@
       <div class="panel" data-os="linux" hidden><p><span class="zh">用套件管理器安裝 <code>fcitx5-rime</code>（Fcitx5）或 <code>ibus-rime</code>（IBus），以及 <code>rime-data</code>。</span><span class="en">Install <code>fcitx5-rime</code> (Fcitx5) or <code>ibus-rime</code> (IBus) and <code>rime-data</code> with your package manager.</span></p></div>
     </li>
     <li><b class="t"><span class="zh">下載瑞安話方案</span><span class="en">Download the Ruianese layout</span></b>
-      <p><a class="btn primary" href="ruianese-daily.zip" download><span class="zh">下載口語版</span><span class="en">Download everyday spellings</span></a></p>
-      <p><span class="zh">口語版與本站試打、八調錄音的拼音一致。也可選用<a href="ruianese-rime.zip" download>字典版</a>。兩版擇一安裝。</span><span class="en">The everyday layout matches the demo and recordings. You can also download the <a href="ruianese-rime.zip" download>dictionary layout</a>. Install one version at a time.</span></p>
+      <p><a class="btn primary" href="ruianese-daily.zip?v=jjyu5" download><span class="zh">下載口語版</span><span class="en">Download everyday spellings</span></a></p>
+      <p><span class="zh">口語版與本站試打、八調錄音的拼音一致。也可選用<a href="ruianese-rime.zip?v=jjyu5" download>字典版</a>。兩版擇一安裝。</span><span class="en">The everyday layout matches the demo and recordings. You can also download the <a href="ruianese-rime.zip?v=jjyu5" download>dictionary layout</a>. Install one version at a time.</span></p>
       <p><span class="zh">解壓後，把全部檔案複製到 Rime 用戶資料夾：</span><span class="en">Unzip it and copy every file into your Rime user folder:</span></p>
       <div class="panel" data-os="mac"><pre>~/Library/Rime</pre></div>
       <div class="panel" data-os="win" hidden><pre>%APPDATA%\Rime</pre><p><span class="zh">也可以從開始選單打開：<b>小狼毫輸入法 → 【小狼毫】用戶文件夾</b>。</span><span class="en">Or open it from the Start menu: <b>小狼毫輸入法 → 【小狼毫】用戶文件夾</b>.</span></p></div>
@@ -327,7 +327,7 @@
 
   <details>
     <summary><span class="zh">瑞安影像與攝影來源</span><span class="en">Short film and photo credits</span></summary>
-    <p class="sub" id="day-note"><span class="zh">從飛雲江到溫瑞塘河，以線稿描繪沿河廊街、石階埠頭與兩岸燈火。小船過橋後，水紋依次描出瑞安話的八個聲調。</span><span class="en">An ink animation inspired by the Feiyun River and the waterside arcades and landings of the Wenruitang River. Beyond the bridge, ripples trace all eight tones of Ruianese.</span> <a href="scenes/ruian-ink.mp4?v=river-voice" download><span class="zh">下載《瑞安映像》</span><span class="en">Download A day in Rui’an</span> ↓</a> · MP4 · 56 s</p>
+    <p class="sub" id="day-note"><span class="zh">從飛雲江到溫瑞塘河，以線稿描繪沿河廊街、石階埠頭與兩岸燈火。小船過橋後，水紋依次描出瑞安話的八個聲調。</span><span class="en">An ink animation inspired by the Feiyun River and the waterside arcades and landings of the Wenruitang River. Beyond the bridge, ripples trace all eight tones of Ruianese.</span> <a href="scenes/ruian-ink.mp4?v=jjyu5" download><span class="zh">下載《瑞安映像》</span><span class="en">Download A day in Rui’an</span> ↓</a> · MP4 · 56 s</p>
     <p class="sub"><span class="zh">水街場景參考</span><span class="en">Waterfront inspiration</span> · <a href="https://news.66wz.com/system/2021/05/31/105371192.shtml"><span class="zh">溫州網《塘河廊街美人靠》</span><span class="en">Wenzhou News on Tanghe’s covered streets</span></a></p>
     <button class="watch" aria-haspopup="dialog"><span class="zh">播放《三個字，走過瑞安》</span><span class="en">Watch Rui'an in Three Words</span> ▷</button>
   <ul class="refs credits">
@@ -355,7 +355,7 @@
   <span><a href="https://github.com/Ztang-Yit-Xiaang/Ruianese_Typing_Method">GitHub</a> · <a href="https://github.com/Ztang-Yit-Xiaang/Ruianese_Typing_Method/issues"><span class="zh">回報錯字</span><span class="en">Report a wrong reading</span></a></span>
 </div></footer>
 
-<script src="scenes/tones.js?v=river-voice"></script>
+<script src="scenes/tones.js?v=jjyu5"></script>
 <script>
 // ---- language ----
 const root = document.documentElement;
@@ -569,7 +569,7 @@ inp.addEventListener("focus", () => inp.select(), {once:true});
 document.querySelectorAll(".chip").forEach(b => b.onclick = () => { sample = null; buf = inp.value = b.dataset.q; page = 0; render(); inp.focus(); });
 $("clear").onclick = () => { out.textContent = ""; buf = inp.value = ""; render(); inp.focus(); };
 
-fetch("data/lexicon.json").then(r => r.json()).then(lex => {
+fetch("data/lexicon.json?v=jjyu5").then(r => r.json()).then(lex => {
   LEX = lex; build(lex);
   schedulePaint();
   if (!buf && document.activeElement !== inp) buf = inp.value = "ssang";
@@ -643,7 +643,7 @@ document.querySelectorAll(".tone svg").forEach(svg => {
   });
 });
 </script>
-<script src="scenes/voices.js"></script>
+<script src="scenes/voices.js?v=jjyu5"></script>
 <script src="scenes/controls.js?v=river-voice"></script>
 <script src="scenes/estuary.js?v=river-voice"></script>
 <script src="scenes/day.js?v=river-voice"></script>

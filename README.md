@@ -4,6 +4,8 @@
 
 **Website:** https://ztang-yit-xiaang.github.io/Ruianese_Typing_Method/ (try typing in the browser, install guide)
 
+網站的聲母、韻母、八調錄音與線上試打採用 [`daily-speech` 口語版](https://github.com/Ztang-Yit-Xiaang/Ruianese_Typing_Method/tree/daily-speech)。[`main` 字典版](https://github.com/Ztang-Yit-Xiaang/Ruianese_Typing_Method/tree/main) 保留字典拼寫。兩版的「橋」與含「橋」詞組都用 `jjyu5`（陽平）。請擇一安裝。
+
 Contact: [ztangyitxiaang@gmail.com](mailto:ztangyitxiaang@gmail.com)
 
 <!-- BEGIN portfolio-project-animations -->

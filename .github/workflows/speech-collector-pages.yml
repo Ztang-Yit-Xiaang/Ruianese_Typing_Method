@@ -35,7 +35,7 @@ jobs:
       - name: Check out everyday readings
         uses: actions/checkout@v4
         with:
-          ref: 82fd4e6864f8f75e2db140e7c2eb7659e6194c46
+          ref: a793afb8471e903b8a981092035c047d5f40f1bc
           path: .daily
           sparse-checkout: rime
           persist-credentials: false

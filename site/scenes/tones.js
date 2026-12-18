@@ -4,7 +4,7 @@ const riverTones = [
   [2,"陰上","yin rising","453","水","s","eu"],
   [3,"陰去","yin departing","51","唱","q","ieh"],
   [4,"陰入","yin entering","323","客","k","a"],
-  [5,"陽平","yang level","31","橋","jj","ia"],
+  [5,"陽平","yang level","31","橋","jj","yu"],
   [6,"陽上","yang rising","14","柳","l","ou"],
   [7,"陽去","yang departing","22","話","hh","u"],
   [8,"陽入","yang entering","212","月","nj","yu"]
