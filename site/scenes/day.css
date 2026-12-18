@@ -126,3 +126,23 @@ nav.immersed::after{content:"";position:absolute;inset:100% 0 auto;height:8px}
 @media(max-height:559px) and (min-width:600px){
   .canal .moment .voice-tools{position:absolute;top:0;left:108%;width:max-content;flex-direction:column;gap:0}
 }
+
+/* Keep the sound switch accessible while the site navigation is away. */
+#river-sound{
+  display:none;position:absolute;z-index:3;top:calc(var(--bar) + 12px);right:4%;
+  align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 14px;
+  font:500 13px var(--sans);color:var(--ink2);background:#f9f8f2e8;
+  border:1px solid #284f4938;border-radius:30px
+}
+.rolling:not(.teaching) #river-sound{display:flex}
+#river-sound[aria-pressed=true]{color:var(--accent);border-color:#ab372752}
+#river-sound[aria-pressed=false] path:last-child,
+#river-sound[aria-pressed=true] path:nth-child(2){display:none}
+.canal #river-sound{top:max(10px,env(safe-area-inset-top))}
+@media(max-width:740px),(max-height:559px){
+  .opening #river-sound{top:auto;bottom:max(1.5%,env(safe-area-inset-bottom))}
+  .day-screen:not(.opening) #river-sound{width:42px;padding:0}
+  .day-screen:not(.opening) #river-sound span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+}
+#take-words{grid-template-columns:repeat(9,minmax(0,1fr))}
+#take-words button:last-child{border-style:dashed}

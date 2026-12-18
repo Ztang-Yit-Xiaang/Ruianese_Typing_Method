@@ -3,6 +3,13 @@
 const riverVoice = (() => {
   const dialog=$("recorder"), record=$("record-take"), preview=$("listen-take");
   const file=$("take-file"), save=$("save-take"), notice=$("take-notice");
+  // 船 accompanies the opening scene but is not a ninth tone.
+  const boat={...riverTones[4],glyph:"船",reading:"yu5",label:"yu⁵",initial:"y",final:"u"};
+  const words=[...riverTones,boat];
+  const extra=document.createElement("button");
+  extra.textContent=boat.glyph;
+  extra.setAttribute("aria-label","船 yu⁵");
+  $("take-words").append(extra);
   const pickers=[...dialog.querySelectorAll(".river-words button")];
   const local={}, shared={}, key=tone=>"ruian.take."+tone.reading;
   const tr=(zh,en)=>root.lang==="en"?en:zh;
@@ -10,15 +17,15 @@ const riverVoice = (() => {
   let context,source,frame,serial=0,recorder,timer,request=0;
   let current=riverTones[0],draft=null,busy=false;
   function update(){
-    const count=riverTones.filter(tone=>local[tone.reading]).length;
-    $("voice-count").textContent=count+" / 8";
+    const count=words.filter(tone=>local[tone.reading]).length;
+    $("voice-count").textContent=count+" / "+words.length;
     $("export-takes").disabled=!count;
     for(const button of document.querySelectorAll(".river-words button")){
-      const tone=riverTones[button.dataset.tone-1];
+      const tone=button===extra ? boat : riverTones[button.dataset.tone-1];
       button.classList.toggle("recorded",!!get(tone));
     }
-    pickers.forEach(button=>{
-      button.setAttribute("aria-pressed",Number(button.dataset.tone)===current.number);
+    pickers.forEach((button,i)=>{
+      button.setAttribute("aria-pressed",words[i]===current);
       button.disabled=busy;
     });
     $("take-word").textContent=current.glyph;
@@ -34,10 +41,12 @@ const riverVoice = (() => {
       const selected=$(id).querySelector('[aria-pressed="true"]');
       const tone=riverTones[(selected?.dataset.tone||1)-1];
       const status=$(id+"-status");
-      status.textContent=get(tone)?tr("點字聽發音","Tap to listen"):tr("待錄音","Not recorded");
+      const auto=id==="tone-strip" && $("river-sound").getAttribute("aria-pressed")==="true";
+      const hint=auto?tr("點字重聽","Tap to replay"):tr("點字聽發音","Tap to listen");
+      status.textContent=get(tone)?hint:tr("待錄音","Not recorded");
     }
   }
-  for(const tone of riverTones){
+  for(const tone of words){
     try{
       local[tone.reading]=localStorage.getItem(key(tone));
       // Preserve takes saved before 橋 was corrected to jjyu5.
@@ -46,8 +55,8 @@ const riverVoice = (() => {
       }
     }catch{}
   }
-  fetch("scenes/voices.json?v=jjyu5").then(r=>r.json()).then(data=>{
-    for(const tone of riverTones){
+  const ready=fetch("scenes/voices.json?v=jjyu5").then(r=>r.json()).then(data=>{
+    for(const tone of words){
       const value=data[tone.reading];
       if(typeof value==="string" && value.startsWith("data:audio/wav;base64,")) shared[tone.reading]=value;
     }
@@ -57,10 +66,67 @@ const riverVoice = (() => {
     serial++;
     cancelAnimationFrame(frame);
     if(source){source.stop();source=null;}
+    mix();
   }
   function clock(){
     if(!context)context=new AudioContext();
     return context;
+  }
+  // The river has its own gain and loop. Stopping a syllable must never
+  // restart the water, and a late network response must respect mute.
+  let loop, loading, waterBuffer, volume, level=0;
+  function mix(){
+    if(!volume)return;
+    volume.gain.setTargetAtTime(level*(source ? .26 : 1),context.currentTime,!level || source ? .025 : .13);
+  }
+  async function water(next,seconds){
+    if(next===level)return;
+    level=next;
+    mix();
+    if(!level){
+      if(loop){
+        loop.stop(context.currentTime+.14);
+        loop=null;
+        volume=null;
+      }
+      return;
+    }
+    if(loop || loading)return;
+    try{
+      const audio=clock();
+      loading=true;
+      if(!waterBuffer){
+        const data=await fetch("scenes/oars.mp3?v=oars");
+        waterBuffer=await audio.decodeAudioData(await data.arrayBuffer());
+      }
+      if(!level)return;
+      loop=audio.createBufferSource();
+      loop.buffer=waterBuffer;
+      loop.loop=true;
+      volume=audio.createGain();
+      volume.gain.value=0;
+      loop.connect(volume).connect(audio.destination);
+      loop.start(0,seconds%waterBuffer.duration);
+      mix();
+    }catch{loop=null;} // A missing ambience track should not silence speech.
+    finally{loading=false;}
+  }
+  const clips=new Map();
+  async function decode(audio,tone,data){
+    const cached=clips.get(tone);
+    if(cached?.data===data)return cached;
+    const bytes=Uint8Array.from(atob(data.split(",")[1]),ch=>ch.charCodeAt(0));
+    const buffer=await audio.decodeAudioData(bytes.buffer);
+    let peak=0,power=0;
+    const pcm=buffer.getChannelData(0);
+    for(const v of pcm){peak=Math.max(peak,Math.abs(v));power+=v*v;}
+    const gain=Math.min(8,.8/peak,.105/Math.sqrt(power/pcm.length));
+    const clip={data,buffer,gain};
+    clips.set(tone,clip);
+    return clip;
+  }
+  async function unlock(){
+    await clock().resume();
   }
   async function play(tone,draw,data=get(tone)){
     stop();
@@ -72,12 +138,14 @@ const riverVoice = (() => {
       try {
         const audio=clock();
         await audio.resume();
-        const bytes=Uint8Array.from(atob(data.split(",")[1]),ch=>ch.charCodeAt(0));
-        const buffer=await audio.decodeAudioData(bytes.buffer);
+        const {buffer,gain}=await decode(audio,tone,data);
         if(serial!==id)return;
         source=audio.createBufferSource();
         source.buffer=buffer;
-        source.connect(audio.destination);
+        const voice=audio.createGain();
+        voice.gain.value=gain;
+        source.connect(voice).connect(audio.destination);
+        mix();
         duration=buffer.duration;
         readTime=()=>audio.currentTime;
       }catch{
@@ -95,7 +163,7 @@ const riverVoice = (() => {
       const p=Math.min(1,Math.max(0,(readTime()-start)/duration));
       move(p);
       if(p<1)frame=requestAnimationFrame(tick);
-      else source=null;
+      else {source=null;mix();}
     }
     tick();
   }
@@ -186,7 +254,7 @@ const riverVoice = (() => {
     notice.textContent=get(current)?tr("已有錄音，可試聽或重錄。","Listen or record a replacement."):tr("用瑞安話讀這個字一次。","Say the character once in Ruianese.");
     $("take-curve").innerHTML=contour(tone.pitch);
   }
-  pickers.forEach((button,i)=>button.onclick=()=>select(riverTones[i]));
+  pickers.forEach((button,i)=>button.onclick=()=>select(words[i]));
   preview.onclick=()=>{
     const dot=$("take-curve").querySelector("circle");
     play(current,p=>{
@@ -231,9 +299,12 @@ const riverVoice = (() => {
   $("close-recorder").onclick=()=>dialog.close();
   dialog.onclose=()=>{
     request++;endCapture();stop();busy=false;draft=null;
-    if(location.hash==="#record")history.replaceState(null,"",location.pathname+location.search);
+    if(["#record","#record-boat"].includes(location.hash))history.replaceState(null,"",location.pathname+location.search);
   };
-  function route(){if(location.hash==="#record")open(riverTones[0]);}
+  function route(){
+    if(location.hash==="#record")open(riverTones[0]);
+    if(location.hash==="#record-boat")open(boat);
+  }
   window.addEventListener("hashchange",route);
   window.addEventListener("pageshow",route);
   document.addEventListener("visibilitychange",()=>{
@@ -244,5 +315,5 @@ const riverVoice = (() => {
   });
   window.addEventListener("pagehide",()=>{request++;endCapture();stop();});
   update();
-  return {play,stop,update};
+  return {play,stop,update,unlock,water,ready,boat,has:tone=>!!get(tone)};
 })();
