@@ -8,217 +8,274 @@
 <meta property="og:title" content="瑞安話輸入法 · Ruianese Typing Method">
 <meta property="og:description" content="用電腦打瑞安話。A Rime keyboard for the Rui'an dialect of Wu Chinese.">
 <meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23b8322a'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%23fff' font-family='serif'%3E瑞%3C/text%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700;900&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
-<style>
-:root{
-  --paper:#f7f3ea; --card:#fffdf8; --ink:#1f1d1a; --ink2:#4d4840; --mute:#8a8276;
-  --line:#e3dccd; --seal:#b8322a; --seal-soft:#f6e3df; --river:#2f5d62; --river-soft:#e1ecea;
-  --serif:"Noto Serif TC","Songti TC",serif; --sans:"Noto Sans TC","PingFang TC",system-ui,sans-serif;
-  --mono:"JetBrains Mono",ui-monospace,monospace;
-  color-scheme:light;
-}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --paper:#16140f; --card:#1f1c16; --ink:#efe9dc; --ink2:#c6bdac; --mute:#8f8676;
-  --line:#353026; --seal:#e0574b; --seal-soft:#3a1d19; --river:#7fb3b8; --river-soft:#1b2c2d; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --paper:#16140f; --card:#1f1c16; --ink:#efe9dc; --ink2:#c6bdac; --mute:#8f8676;
-  --line:#353026; --seal:#e0574b; --seal-soft:#3a1d19; --river:#7fb3b8; --river-soft:#1b2c2d; color-scheme:dark}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 var(--sans);-webkit-font-smoothing:antialiased}
-a{color:var(--river)}
-.wrap{max-width:1080px;margin:0 auto;padding-inline:20px}
-.en{display:none} html.lang-en .en{display:revert} html.lang-en .zh{display:none}
-code,kbd{font-family:var(--mono);font-size:.88em}
-kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;background:var(--card)}
-
-/* nav */
-nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;align-items:center;gap:18px;height:58px}
-.brand{display:flex;align-items:center;gap:10px;font:700 18px var(--serif);color:var(--ink);text-decoration:none;margin-right:auto}
-.seal{width:30px;height:30px;border-radius:6px;background:var(--seal);color:#fff;display:grid;place-items:center;font:900 19px var(--serif)}
-nav .links{display:flex;gap:18px}
-nav .links a{color:var(--ink2);text-decoration:none;font-size:15px}
-nav .links a:hover{color:var(--seal)}
-.lang{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:4px 12px;font:500 14px var(--sans);cursor:pointer}
-@media (max-width:720px){nav .links{display:none}}
-
-/* hero */
-.hero{padding:72px 0 40px}
-.hero-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center}
-.hero-grid>*{min-width:0}
-.eyebrow{font:600 13px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--seal)}
-h1{font:900 clamp(44px,7vw,76px)/1.08 var(--serif);margin:14px 0 0;letter-spacing:.02em}
-h1 small{display:block;font:600 clamp(18px,2.4vw,24px)/1.4 var(--serif);color:var(--ink2);letter-spacing:0;margin-top:12px}
-.lede{font-size:18px;color:var(--ink2);margin:22px 0 0;max-width:34em}
-.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:10px;font:600 15px var(--sans);text-decoration:none;border:1px solid var(--line);color:var(--ink);background:var(--card)}
-.btn.primary{background:var(--seal);border-color:var(--seal);color:#fff}
-.btn:hover{transform:translateY(-1px)}
-.stats{display:flex;flex-wrap:wrap;gap:28px;margin-top:34px}
-.stat b{display:block;font:700 28px/1 var(--serif)}
-.stat span{font-size:13px;color:var(--mute)}
-@media (max-width:860px){.hero-grid{grid-template-columns:1fr;gap:36px}.hero{padding-top:44px}}
-
-/* demo */
-.demo{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 14px 40px rgba(60,40,10,.08);padding:20px}
-.demo .head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
-.demo .head b{font:700 16px var(--serif)}
-.demo .head span{font-size:13px;color:var(--mute)}
-.out{min-height:84px;margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--paper);border:1px solid var(--line);font:500 24px/1.5 var(--serif);word-break:break-all}
-.out:empty::before{content:attr(data-ph);color:var(--mute);font:400 15px var(--sans)}
-.comp{position:relative;margin-top:12px}
-.comp input{width:100%;font:500 18px var(--mono);padding:12px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);outline:none}
-.comp input:focus{border-color:var(--seal)}
-.cands{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;min-height:44px;align-items:center}
-.cand{display:inline-flex;align-items:baseline;gap:6px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--paper);cursor:pointer;font:500 20px var(--serif);color:var(--ink)}
-.cand:first-of-type{border-color:var(--seal);background:var(--seal-soft)}
-.cand i{font:500 11px var(--mono);color:var(--mute);font-style:normal}
-.cand sup{font:500 11px var(--mono);color:var(--river)}
-.cands .hint{font-size:13px;color:var(--mute)}
-.pager{display:inline-flex;gap:4px;margin-left:auto}
-.pager button,.tools button{border:1px solid var(--line);background:var(--card);color:var(--ink2);border-radius:7px;padding:3px 9px;cursor:pointer;font:500 13px var(--sans)}
-.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
-.tools .try{font-size:13px;color:var(--mute)}
-.chip{border:1px dashed var(--line);background:none;border-radius:999px;padding:2px 10px;font:500 13px var(--mono);color:var(--river);cursor:pointer}
-.tools .right{margin-left:auto;display:flex;gap:8px}
-
-/* sections */
-section{padding:64px 0;border-top:1px solid var(--line)}
-h2{font:700 clamp(28px,4vw,38px)/1.25 var(--serif);margin:10px 0 0}
-.sub{color:var(--ink2);max-width:40em;margin:14px 0 0}
-.grid{display:grid;gap:14px}
-.g-init{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));margin-top:16px}
-.g-fin{grid-template-columns:repeat(auto-fill,minmax(88px,1fr));margin-top:16px}
-.cell{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-.cell b{display:block;font:600 20px var(--mono);color:var(--ink)}
-.cell span{font:400 15px var(--serif);color:var(--river)}
-.cell em{display:block;font-style:normal;font-size:12px;color:var(--mute);line-height:1.4;margin-top:2px}
-h3{font:700 19px var(--serif);margin:34px 0 0}
-h3 small{font:400 14px var(--sans);color:var(--mute);margin-left:8px}
-.tones{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
-.tone{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center}
-.tone .n{font:700 30px/1 var(--mono);color:var(--seal);grid-row:span 2}
-.tone .nm{font:700 16px var(--serif)}
-.tone .val{font:500 12px var(--mono);color:var(--mute)}
-.tone svg{grid-column:1/-1;width:100%;height:46px;margin-top:6px}
-.tone .ex{grid-column:1/-1;font-size:14px;color:var(--ink2)}
-.tone .ex b{font:700 20px var(--serif);color:var(--ink);margin-right:6px}
-@media (max-width:760px){.tones{grid-template-columns:repeat(2,1fr)}}
-.note{margin-top:16px;padding:12px 16px;border-left:3px solid var(--river);background:var(--river-soft);border-radius:0 10px 10px 0;font-size:15px;color:var(--ink2)}
-
-/* install */
-.tabs{display:flex;gap:6px;margin-top:22px;flex-wrap:wrap}
-.tab{border:1px solid var(--line);background:var(--card);color:var(--ink2);padding:8px 16px;border-radius:999px;cursor:pointer;font:600 14px var(--sans)}
-.tab[aria-selected="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.steps{counter-reset:s;list-style:none;padding:0;margin:20px 0 0;display:grid;gap:12px}
-.steps>li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px 16px 62px;position:relative}
-.steps>li::before{content:counter(s);position:absolute;left:18px;top:15px;width:30px;height:30px;border-radius:50%;background:var(--seal-soft);color:var(--seal);display:grid;place-items:center;font:700 15px var(--mono)}
-.steps b.t{display:block;font:700 17px var(--serif);margin-bottom:4px}
-.steps p{margin:6px 0 0;color:var(--ink2)}
-pre{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 14px;overflow-x:auto;font:500 13.5px/1.6 var(--mono);margin:10px 0 0}
-.panel[hidden]{display:none}
-
-/* refs & footer */
-.refs{margin:18px 0 0;padding-left:20px;color:var(--ink2)}
-.refs li{margin:6px 0}
-.help{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between;background:var(--river-soft);border-radius:16px;padding:26px 28px;margin-top:8px}
-.help h3{margin:0}
-.help p{margin:6px 0 0;color:var(--ink2)}
-footer{padding:36px 0 48px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
-footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between}
-</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23b43b2c'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='white' font-family='sans-serif'%3E瑞%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="scenes/site.css?v=river-voice">
+<link rel="stylesheet" href="scenes/journey.css?v=river-voice">
+<link rel="stylesheet" href="scenes/day.css?v=river-voice">
 </head>
 <body>
 
-<nav><div class="wrap">
-  <a class="brand" href="#top"><span class="seal">瑞</span><span class="zh">瑞安話輸入法</span><span class="en">Ruianese Typing</span></a>
-  <div class="links">
-    <a href="#try"><span class="zh">試打</span><span class="en">Try it</span></a>
-    <a href="#scheme"><span class="zh">拼音方案</span><span class="en">Spelling</span></a>
-    <a href="#install"><span class="zh">安裝</span><span class="en">Install</span></a>
-    <a href="#sources"><span class="zh">來源</span><span class="en">Sources</span></a>
-    <a href="https://github.com/Ztang-Yit-Xiaang/Ruianese_Typing_Method">GitHub</a>
-  </div>
-  <button class="lang" id="lang" type="button" aria-label="Switch language">EN</button>
-</div></nav>
-
-<header class="hero" id="top"><div class="wrap hero-grid">
-  <div>
-    <div class="eyebrow"><span class="zh">吳語 · 甌江片 · 瑞安城區</span><span class="en">Wu Chinese · Oujiang · Rui'an</span></div>
-    <h1><span class="zh">用電腦<br>打瑞安話</span><span class="en">Type<br>Ruianese</span>
-      <small><span class="zh">基於 Rime 的瑞安話拼音輸入法</span><span class="en">A Rime keyboard for the Rui'an dialect</span></small></h1>
-    <p class="lede">
-      <span class="zh">按瑞安話讀音打字：打 <code>ssang</code> 出「人」，打 <code>va</code> 出「話」。字音以張永愷《瑞安方言讀音字典》為主，並補充陳海芳田野調查、《瑞安方言曲藝韻書》與溫州話常用詞。免費、開源，macOS、Windows、Linux 皆可用。</span>
-      <span class="en">Type by Rui'an pronunciation: <code>ssang</code> gives 人, <code>va</code> gives 話. Readings come mainly from Zhang Yongkai's Rui'an pronunciation dictionary, supplemented by Chen Haifang's field survey, a Rui'an rhyme book and common Wenzhounese words. Free and open source for macOS, Windows and Linux.</span>
-    </p>
-    <div class="cta">
-      <a class="btn primary" href="#install"><span class="zh">安裝輸入法</span><span class="en">Install</span></a>
-      <a class="btn" href="#try"><span class="zh">先在網頁上試打</span><span class="en">Try it in the browser</span></a>
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="seal" aria-hidden="true">瑞</span><span class="zh">瑞安話輸入法</span><span class="en">Ruianese Typing</span></a>
+    <div class="links" id="links">
+      <a href="#journey"><span class="zh">輸入示範</span><span class="en">How it works</span></a>
+      <a href="#try"><span class="zh">線上試打</span><span class="en">Try it</span></a>
+      <a href="#day"><span class="zh">瑞安映像</span><span class="en">Film</span></a>
+      <a href="#scheme"><span class="zh">拼音方案</span><span class="en">Spelling</span></a>
+      <a href="#sources"><span class="zh">字音來源</span><span class="en">Sources</span></a>
+      <a href="https://github.com/Ztang-Yit-Xiaang/Ruianese_Typing_Method">GitHub ↗</a>
     </div>
-    <div class="stats">
-      <div class="stat"><b>8,078</b><span class="zh">單字</span><span class="en">characters</span></div>
-      <div class="stat"><b>11,109</b><span class="zh">詞語</span><span class="en">words</span></div>
-      <div class="stat"><b>445</b><span class="zh">音節</span><span class="en">syllables</span></div>
-      <div class="stat"><b>8</b><span class="zh">聲調</span><span class="en">tones</span></div>
+    <div class="nav-tools">
+      <button class="lang" id="lang" type="button" aria-label="Switch language">EN</button>
+      <a class="install-link" href="#install"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span class="zh">安裝</span><span class="en">Install</span></a>
+      <button id="menu" aria-controls="links" aria-expanded="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8h20M2 16h20"/></svg><span class="sr-only"><span class="zh">選單</span><span class="en">Menu</span></span></button>
     </div>
   </div>
+  <div class="progress" aria-hidden="true"></div>
+</nav>
 
-  <div class="demo" id="try">
-    <div class="head"><b><span class="zh">試打一下</span><span class="en">Try it</span></b>
-      <span id="status"><span class="zh">載入字典中…</span><span class="en">Loading dictionary…</span></span></div>
-    <div class="out" id="out" data-ph="選好的字會出現在這裡"></div>
-    <div class="comp"><input id="inp" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ssang …" aria-label="Type a Ruianese reading"></div>
-    <div class="cands" id="cands"><span class="hint"><span class="zh">打拼音（不用打聲調），按空格選第一個，按數字選其他。</span><span class="en">Type a reading (no tones needed). Space picks the first, digits pick others.</span></span></div>
-    <div class="tools">
-      <span class="try"><span class="zh">試試：</span><span class="en">Try:</span></span>
-      <button class="chip" data-q="ssang">ssang</button>
-      <button class="chip" data-q="sseh">sseh</button>
-      <button class="chip" data-q="e">e</button>
-      <button class="chip" data-q="va">va</button>
-      <button class="chip" data-q="dde">dde</button>
-      <div class="right">
-        <button id="copy" type="button"><span class="zh">複製</span><span class="en">Copy</span></button>
-        <button id="clear" type="button"><span class="zh">清空</span><span class="en">Clear</span></button>
+<header class="hero" id="top">
+  <div id="day" aria-hidden="true"></div>
+  <div id="tanghe" aria-hidden="true"></div>
+  <div id="ripples" aria-hidden="true"></div>
+  <div id="homeward" aria-hidden="true"></div>
+  <div id="eight-tones" aria-hidden="true"></div>
+  <div class="stage">
+    <div class="day-screen">
+      <canvas class="estuary" id="day-film" width="1800" height="1200" role="img" aria-label="瑞安映像 · A day in Rui’an" aria-describedby="day-note"></canvas>
+      <div class="day-info" inert>
+        <div class="moment" data-time="0">
+          <p><span class="zh">清晨 · 飛雲江</span><span class="en">Dawn · Feiyun River</span></p>
+          <button data-sample="yu" data-glyph="船">船<code>yu⁵</code><small><span class="zh">試打</span><span class="en">Try “boat”</span> ↗</small></button>
+        </div>
+        <div class="moment" data-time="8" hidden>
+          <p><span class="zh">午後 · 溫瑞塘河</span><span class="en">Afternoon · Wenruitang River</span></p>
+          <button data-sample="jjia" data-glyph="橋">橋<code>jjia⁵</code><small><span class="zh">試打</span><span class="en">Try “bridge”</span> ↗</small></button>
+        </div>
+        <div class="moment" data-time="23" hidden>
+          <p><span class="zh">薄暮 · 塘河老街</span><span class="en">Dusk · Old river street</span></p>
+          <button data-sample="dang" data-glyph="燈">燈<code>dang¹</code><small><span class="zh">試打</span><span class="en">Try “lantern”</span> ↗</small></button>
+        </div>
+        <div class="moment" data-time="29" hidden>
+          <p id="tone-name"></p>
+          <div class="tone-line"><button id="replay-tone"><span id="tone-glyph"></span><code id="tone-reading"></code></button><button id="scene-tone" aria-controls="scheme"><small><span class="zh">看聲調</span><span class="en">See tones</span> ↓</small></button></div>
+          <div class="voice-tools"><span class="voice-status" id="tone-strip-status"></span>
+          <button data-record="tone-strip" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v4m-4 0h8"/></svg><span class="zh">錄製八調</span><span class="en">Record</span></button>
+        </div>
+        </div>
+      </div>
+      <div id="tone-strip" class="river-words" role="group" aria-label="瑞安八調 · Eight tones" inert></div>
+      <div class="day-controls">
+        <button id="day-toggle" aria-controls="day-film">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9Z"/><path d="M5 3h5v18H5zm9 0h5v18h-5z"/></svg>
+          <span class="sr-only"><span class="zh">播放短片</span><span class="en">Play film</span></span>
+          <span class="sr-only"><span class="zh">暫停短片</span><span class="en">Pause film</span></span>
+        </button>
+        <button class="take" aria-current="step"><span class="zh">江上行舟</span><span class="en">River</span></button>
+        <button class="take"><span class="zh">塘河人家</span><span class="en">Bridge</span></button>
+        <button class="take"><span class="zh">兩岸燈火</span><span class="en">Lanterns</span></button>
+        <button class="take"><span class="zh">水紋成調</span><span class="en">Tones</span></button>
+        <button id="day-expand" aria-controls="ink-player" aria-haspopup="dialog">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
+          <span class="sr-only"><span class="zh">觀看完整影片</span><span class="en">Watch full film</span></span>
+        </button>
+      </div>
+    </div>
+    <div class="intro">
+      <h1 class="wordmark" lang="zh-Hant">
+        <button data-letter="瑞" data-reading="sseu7"><span>瑞</span><code>sseu⁷</code></button>
+        <button data-letter="安" data-reading="e1"><span>安</span><code>e¹</code></button>
+        <button data-letter="話" data-reading="hhu7"><span>話</span><code>hhu⁷</code></button>
+        <small>輸入法</small>
+      </h1>
+      <div class="invitation">
+        <p class="lede"><span class="zh">用熟悉的鍵盤，打出家鄉的話。</span><span class="en">Type Ruianese the way you speak it.</span></p>
+        <div class="cta">
+          <a class="btn primary" href="#try"><span class="zh">線上試打</span><span class="en">Try typing</span>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg>
+          </a>
+          <button id="start-demo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10 7.6v8.8l6.4-4.4Z" fill="currentColor"/></svg>
+            <span class="zh">觀看示範</span><span class="en">Watch demo</span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <a class="cue" href="#journey"><span class="zh">捲動探索</span><span class="en">Scroll to explore</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></a>
+    <div class="lesson" role="region" aria-label="輸入示範 · Typing demo">
+      <div class="sequence" aria-hidden="true"></div>
+      <div class="matches" aria-hidden="true"></div>
+      <p id="instruction"></p>
+      <div class="lesson-tools">
+        <div class="transport">
+          <button class="play" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8Z"/><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>
+            <span class="sr-only"><span class="zh">播放</span><span class="en">Play</span></span>
+            <span class="sr-only"><span class="zh">暫停</span><span class="en">Pause</span></span>
+          </button>
+          <button class="chapter">瑞</button>
+          <button class="chapter">安</button>
+          <button class="chapter">話</button>
+        </div>
+        <button id="practice-letter"></button>
       </div>
     </div>
   </div>
-</div></header>
+  <div id="journey" aria-hidden="true"></div>
+</header>
+
+<dialog id="recorder" aria-labelledby="recorder-title">
+  <div class="film-bar">
+    <b id="recorder-title"><span class="zh">錄下瑞安八調</span><span class="en">Record eight tones</span></b>
+    <button id="close-recorder"><span class="zh">關閉</span><span class="en">Close</span> ×</button>
+  </div>
+  <div id="take-words" class="river-words" role="group" aria-label="錄音例字 · Characters"></div>
+  <div class="take-demo">
+    <div><b id="take-word"></b><code id="take-code"></code></div>
+    <div id="take-curve"></div>
+  </div>
+  <div class="record-actions">
+    <button class="btn primary" id="record-take"></button>
+    <button id="listen-take"><span class="zh">試聽</span><span class="en">Listen</span></button>
+    <button id="save-take"><span class="zh">儲存</span><span class="en">Save</span></button>
+  </div>
+  <p id="take-notice" role="status"></p>
+  <div class="take-files">
+    <label class="import-take"><span class="zh">匯入單字音檔</span><span class="en">Import clip</span>
+      <input type="file" id="take-file" accept="audio/*,.m4a,.wav,.mp3,.webm">
+    </label>
+    <button id="remove-take"><span class="zh">移除本機錄音</span><span class="en">Remove local clip</span></button>
+  </div>
+  <p class="take-note"><span class="zh">每字最多錄五秒，開頭與結尾的靜音會自動裁掉。按「儲存」才會保留在這個瀏覽器，不會上傳。匯出後可把檔案交給網站作者。</span><span class="en">Up to five seconds per word. Silence is trimmed automatically. Saved clips stay in this browser. Export a copy to share with the site author.</span></p>
+  <div class="film-bar">
+    <span><span class="zh">本機已錄</span><span class="en">Saved</span> <b id="voice-count"></b></span>
+    <button id="export-takes"><span class="zh">匯出錄音</span><span class="en">Export clips</span> ↓</button>
+  </div>
+</dialog>
+
+<dialog id="ink-player" aria-labelledby="ink-title">
+  <div class="film-bar">
+    <b id="ink-title"><span class="zh">瑞安映像</span><span class="en">A day in Rui’an</span></b>
+    <button id="close-ink"><span class="zh">關閉</span><span class="en">Close</span> ×</button>
+  </div>
+  <video src="scenes/ruian-ink.mp4?v=river-voice" preload="none" playsinline controls muted></video>
+  <a href="scenes/ruian-ink.mp4?v=river-voice" download><span class="zh">下載短片</span><span class="en">Download film</span> ↓</a>
+</dialog>
+
+<dialog id="film" aria-labelledby="film-title">
+  <div class="film-bar">
+    <b id="film-title"><span class="zh">三個字，走過瑞安</span><span class="en">Rui'an in Three Words</span></b>
+    <button id="close-film"><span class="zh">關閉</span><span class="en">Close</span> ×</button>
+  </div>
+  <video src="scenes/ruian-three-words.mp4" preload="none" playsinline controls muted></video>
+  <a href="scenes/ruian-three-words.mp4" download><span class="zh">下載短片</span><span class="en">Download film</span> ↓</a>
+</dialog>
+
+<section id="try">
+  <div class="wrap">
+    <div class="typing-grid">
+      <div class="guide">
+        <div class="eyebrow"><span class="zh">拼音練習</span><span class="en">Practice</span></div>
+        <h2><span class="zh">換你試試。</span><span class="en">Your turn.</span></h2>
+        <p class="sub"><span class="zh">照讀音打拼音，聲調可以省略。選一個例字，看看它在候選字的哪個位置。</span><span class="en">Type a reading without tones, or choose an example to find its position in the candidate list.</span></p>
+        <div class="examples">
+          <button data-sample="seu">水<code>seu²</code></button>
+          <button data-sample="jjia">橋<code>jjia⁵</code></button>
+          <button data-sample="seu">書<code>seu¹</code></button>
+          <button data-sample="hhu">話<code>hhu⁷</code></button>
+        </div>
+        <button id="back-to-spelling" hidden>↓ <span class="zh">回到拼音方案</span><span class="en">Back to spelling</span></button>
+        <button id="back-to-film" hidden>↑ <span class="zh">回到瑞安映像</span><span class="en">Back to the film</span></button>
+        <button id="return-scene" hidden>↑ <span class="zh">回到輸入示範</span><span class="en">Back to the demo</span></button>
+      </div>
+    <div class="demo">
+      <div class="head"><b><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="5" width="22" height="14" rx="3"/><path d="M5 9h.2m3.3 0h.2m3.3 0h.2m3.3 0h.2m3.3 0h.2M5 12h.2m3.3 0h.2m3.3 0h.2m3.3 0h.2m3.3 0h.2M8 15.5h8"/></svg><span class="zh">線上試打</span><span class="en">Try the keyboard</span></b>
+        <span id="status" role="status"><span class="zh">載入字典中…</span><span class="en">Loading dictionary…</span></span></div>
+      <div class="output">
+        <div class="out" id="out" aria-live="polite" data-ph="選好的字會出現在這裡"></div>
+        <div class="actions">
+          <button id="copy" type="button"><span class="zh">複製</span><span class="en">Copy</span></button>
+          <button id="clear" type="button"><span class="zh">清空</span><span class="en">Clear</span></button>
+        </div>
+      </div>
+      <div class="comp"><input id="inp" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ssang …" aria-label="Type a Ruianese reading" aria-describedby="shortcuts"></div>
+      <div class="cands" id="cands"></div>
+      <div class="shortcuts">
+        <span id="notice" role="status" hidden></span>
+        <span id="shortcuts"><span class="zh">空格選首字，數字 1–9 選字</span><span class="en">Space picks the first · 1–9 to choose</span></span>
+        <div class="pager" id="pager" hidden>
+          <button id="prev" aria-label="Previous page">‹</button>
+          <span id="pages"></span>
+          <button id="next" aria-label="Next page">›</button>
+        </div>
+      </div>
+      <div class="tools">
+        <span class="zh">試試</span><span class="en">Try</span>
+        <button class="chip" data-q="ssang">ssang</button>
+        <button class="chip" data-q="hehxi">hehxi</button>
+        <button class="chip" data-q="hhu">hhu</button>
+        <button class="chip" data-q="nang">nang</button>
+        <button class="chip" data-q="ggau">ggau</button>
+      </div>
+    </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="char-count">—</b><span class="zh">單字</span><span class="en">characters</span></div>
+      <div class="stat"><b id="word-count">—</b><span class="zh">詞語</span><span class="en">words</span></div>
+      <div class="stat"><b id="syllable-count">—</b><span class="zh">音節</span><span class="en">syllables</span></div>
+      <div class="stat"><b>8</b><span class="zh">聲調</span><span class="en">tones</span></div>
+    </div>
+  </div>
+</section>
 
 <section id="scheme"><div class="wrap">
-  <div class="eyebrow"><span class="zh">拼音方案</span><span class="en">Spelling scheme</span></div>
-  <h2><span class="zh">一個字母對一個音</span><span class="en">One spelling for each sound</span></h2>
-  <p class="sub">
-    <span class="zh">瑞安話保留清、送氣、濁三分，所以濁音用雙字母表示：<code>b</code> 補、<code>p</code> 鋪、<code>bb</code> 步。拼寫以 IPA 為依據，輸入時一律用普通鍵盤字母。</span>
-    <span class="en">Rui'an keeps a three-way contrast of plain, aspirated and voiced consonants, so voiced sounds use doubled letters: <code>b</code>, <code>p</code>, <code>bb</code>. Every spelling is based on IPA, and everything is typed with ordinary letters.</span>
-  </p>
+  <div class="spelling">
+    <div>
+      <div class="eyebrow"><span class="zh">拼音方案</span><span class="en">Spelling</span></div>
+      <h2><span class="zh">聲母、韻母與聲調</span><span class="en">How to spell a syllable</span></h2>
+      <p class="sub"><span class="zh">八個字，八個聲調。選一個字，再點聲母、韻母或聲調，對照下方的讀音表。</span><span class="en">Each character represents one of eight tones. Choose one, then select its initial, final or tone to explore the tables.</span></p>
+      <div id="spelling-words" class="river-words" role="group" aria-label="瑞安八調 · Eight tones"></div>
+      <div class="voice-tools"><span class="voice-status" id="spelling-words-status"></span>
+          <button data-record="spelling-words" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v4m-4 0h8"/></svg><span class="zh">錄製八調</span><span class="en">Record</span></button>
+        </div>
+    </div>
+    <div class="pitch-view">
+      <svg viewBox="0 0 480 222" aria-hidden="true">
+        <g id="pitch-hills"></g>
+        <path id="pitch-path" pathLength="1" fill="none" stroke="#aa3829" stroke-linecap="round" stroke-width="2"/>
+        <circle id="pitch-sun" r="15" fill="#c54632"/>
+      </svg>
+      <div class="pitch-caption" aria-live="polite"></div>
+    </div>
+  </div>
+  <div class="choices">
+    <button aria-pressed="false" aria-controls="initials"><code></code><span class="zh">聲母</span><span class="en">Initials</span> <small id="initials-count"></small></button>
+    <button aria-pressed="false" aria-controls="finals"><code></code><span class="zh">韻母</span><span class="en">Finals</span> <small id="finals-count"></small></button>
+    <button aria-pressed="true" aria-controls="tones"><code></code><span class="zh">聲調</span><span class="en">Tones</span> <small id="tones-count"></small></button>
+    <button id="try-reading"><span class="zh">試打</span><span class="en">Try</span> <b></b> ↗</button>
+  </div>
+  <p class="sub" id="initial-help" hidden><span class="zh">瑞安話保留清、送氣、濁三分。比較 <code>b</code> 補、<code>p</code> 鋪、<code>bb</code> 步，濁音用雙字母表示。</span><span class="en">Compare plain <code>b</code> 補, aspirated <code>p</code> 鋪 and voiced <code>bb</code> 步. Doubled letters mark voicing.</span></p>
+  <p class="sub" id="final-help" hidden><span class="zh">聲母後面接韻母。每組拼音下方列出對應的音標或例字。</span><span class="en">The final follows the initial. Each spelling is paired with its IPA transcription or example characters.</span></p>
+  <div class="grid g-init" id="initials" hidden></div>
 
-  <h3><span class="zh">聲母</span><span class="en">Initials</span><small>28</small></h3>
-  <div class="grid g-init" id="initials"></div>
+  <div class="grid g-fin" id="finals" hidden></div>
 
-  <h3><span class="zh">韻母</span><span class="en">Finals</span><small>31</small></h3>
-  <div class="grid g-fin" id="finals"></div>
-
-  <h3><span class="zh">聲調</span><span class="en">Tones</span><small>8</small></h3>
   <div class="tones" id="tones"></div>
-  <p class="note">
-    <span class="zh">聲調可以不打：打 <code>ssang</code> 就會出「人」。想精確選字時，選「瑞安話（帶調）」方案，在拼音後加 1–8，例如 <code>ssang5</code>。張永愷字典區分的尖團音（如 <code>zie</code> / <code>jie</code>）兩種拼法都能打。</span>
-    <span class="en">Tones are optional: <code>ssang</code> already gives 人. For exact matches, switch to the 瑞安話（帶調） layout and add 1–8, e.g. <code>ssang5</code>. Where Zhang's dictionary distinguishes sibilant pairs such as <code>zie</code> / <code>jie</code>, both spellings work.</span>
+  <p class="note" id="tone-help">
+    <span class="zh">點選聲調可試打例字。省略聲調，輸入 <code>ssang</code> 就會出「人」。想精確選字時，選「瑞安話（帶調）」方案，在拼音後加 1–8，例如 <code>ssang5</code>。網頁試打時，數字鍵用來選字。</span>
+    <span class="en">Select a tone to try its example. Tones are optional. <code>ssang</code> already gives 人. For exact matches, switch to the 瑞安話（帶調） layout and add 1–8, e.g. <code>ssang5</code>. In the web demo, digits select candidates.</span>
   </p>
 </div></section>
 
 <section id="install"><div class="wrap">
   <div class="eyebrow"><span class="zh">安裝</span><span class="en">Install</span></div>
   <h2><span class="zh">四步裝好</span><span class="en">Four steps to install</span></h2>
-  <p class="sub"><span class="zh">輸入法跑在免費的 <a href="https://rime.im/">Rime 中州韻</a> 引擎上。先裝 Rime，再放入瑞安話方案。</span><span class="en">The keyboard runs on <a href="https://rime.im/">Rime</a>, a free input-method engine. Install Rime first, then add the Ruianese layout.</span></p>
+  <p class="sub"><span class="zh">瑞安話輸入法以開源的 <a href="https://rime.im/">Rime 中州韻</a> 為基礎，支援 macOS、Windows 和 Linux。</span><span class="en">The keyboard runs on <a href="https://rime.im/">Rime</a>, a free input-method engine. Install Rime first, then add the Ruianese layout.</span></p>
 
-  <div class="tabs" role="tablist">
-    <button class="tab" role="tab" data-os="mac" aria-selected="true">macOS</button>
-    <button class="tab" role="tab" data-os="win" aria-selected="false">Windows</button>
-    <button class="tab" role="tab" data-os="linux" aria-selected="false">Linux</button>
+  <div class="tabs">
+    <button class="tab" data-os="mac" aria-pressed="true">macOS</button>
+    <button class="tab" data-os="win" aria-pressed="false">Windows</button>
+    <button class="tab" data-os="linux" aria-pressed="false">Linux</button>
   </div>
 
   <ol class="steps">
@@ -228,7 +285,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-bet
       <div class="panel" data-os="linux" hidden><p><span class="zh">用套件管理器安裝 <code>fcitx5-rime</code>（Fcitx5）或 <code>ibus-rime</code>（IBus），以及 <code>rime-data</code>。</span><span class="en">Install <code>fcitx5-rime</code> (Fcitx5) or <code>ibus-rime</code> (IBus) and <code>rime-data</code> with your package manager.</span></p></div>
     </li>
     <li><b class="t"><span class="zh">下載瑞安話方案</span><span class="en">Download the Ruianese layout</span></b>
-      <p><a class="btn primary" href="ruianese-rime.zip" download>ruianese-rime.zip</a></p>
+      <p><a class="btn primary" href="ruianese-daily.zip" download><span class="zh">下載口語版</span><span class="en">Download everyday spellings</span></a></p>
+      <p><span class="zh">口語版與本站試打、八調錄音的拼音一致。也可選用<a href="ruianese-rime.zip" download>字典版</a>。兩版擇一安裝。</span><span class="en">The everyday layout matches the demo and recordings. You can also download the <a href="ruianese-rime.zip" download>dictionary layout</a>. Install one version at a time.</span></p>
       <p><span class="zh">解壓後，把全部檔案複製到 Rime 用戶資料夾：</span><span class="en">Unzip it and copy every file into your Rime user folder:</span></p>
       <div class="panel" data-os="mac"><pre>~/Library/Rime</pre></div>
       <div class="panel" data-os="win" hidden><pre>%APPDATA%\Rime</pre><p><span class="zh">也可以從開始選單打開：<b>小狼毫輸入法 → 【小狼毫】用戶文件夾</b>。</span><span class="en">Or open it from the Start menu: <b>小狼毫輸入法 → 【小狼毫】用戶文件夾</b>.</span></p></div>
@@ -267,7 +325,23 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-bet
     <li><a href="https://github.com/ZWolken/rime-wenzhounese">ZWolken/rime-wenzhounese</a>：<span class="zh">溫州話 Rime 輸入法，詞庫與方案結構</span><span class="en">Wenzhounese Rime keyboard; word list and layout structure</span></li>
   </ul>
 
-  <div class="help" style="margin-top:36px">
+  <details>
+    <summary><span class="zh">瑞安影像與攝影來源</span><span class="en">Short film and photo credits</span></summary>
+    <p class="sub" id="day-note"><span class="zh">從飛雲江到溫瑞塘河，以線稿描繪沿河廊街、石階埠頭與兩岸燈火。小船過橋後，水紋依次描出瑞安話的八個聲調。</span><span class="en">An ink animation inspired by the Feiyun River and the waterside arcades and landings of the Wenruitang River. Beyond the bridge, ripples trace all eight tones of Ruianese.</span> <a href="scenes/ruian-ink.mp4?v=river-voice" download><span class="zh">下載《瑞安映像》</span><span class="en">Download A day in Rui’an</span> ↓</a> · MP4 · 56 s</p>
+    <p class="sub"><span class="zh">水街場景參考</span><span class="en">Waterfront inspiration</span> · <a href="https://news.66wz.com/system/2021/05/31/105371192.shtml"><span class="zh">溫州網《塘河廊街美人靠》</span><span class="en">Wenzhou News on Tanghe’s covered streets</span></a></p>
+    <button class="watch" aria-haspopup="dialog"><span class="zh">播放《三個字，走過瑞安》</span><span class="en">Watch Rui'an in Three Words</span> ▷</button>
+  <ul class="refs credits">
+    <li><a href="https://commons.wikimedia.org/wiki/File:桐溪湖心岛一角,_2008-04-05.jpg"><span class="zh">桐溪湖心島</span><span class="en">Tongxi Lake</span></a> · 江上清风1961 (2008) · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a></li>
+    <li><a href="https://commons.wikimedia.org/wiki/File:Feiyundu_20230628_145825.jpg"><span class="zh">飛雲江渡口</span><span class="en">Feiyun River</span></a> · CatOnMars (2023) · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
+    <li><a href="https://commons.wikimedia.org/wiki/File:瑞安玉海楼（孙诒让故居）,_2021-05-02_15.jpg"><span class="zh">玉海樓</span><span class="en">Yuhai Hall</span></a> · Siyuwj (2021) · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
+  </ul>
+  <p class="sub"><span class="zh">照片來自維基共享資源，經縮放、裁切、調色及動態呈現。各圖沿用原授權。</span><span class="en">Photos via Wikimedia Commons, resized, cropped, color graded and animated under their respective licenses.</span></p>
+
+  <p><a href="scenes/ruian-three-words.mp4" download><span class="zh">下載《三個字，走過瑞安》無聲短片</span><span class="en">Download Rui'an in Three Words · silent film</span></a> · MP4 · 20 s · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></p>
+
+  </details>
+
+  <div class="help">
     <div>
       <h3><span class="zh">會講瑞安話？幫忙錄音</span><span class="en">Speak Ruianese? Help record it</span></h3>
       <p><span class="zh">讀幾個字、錄下發音，幫我們校對字音、保存瑞安話。</span><span class="en">Read a few words aloud to help check readings and preserve the dialect.</span></p>
@@ -281,35 +355,45 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-bet
   <span><a href="https://github.com/Ztang-Yit-Xiaang/Ruianese_Typing_Method">GitHub</a> · <a href="https://github.com/Ztang-Yit-Xiaang/Ruianese_Typing_Method/issues"><span class="zh">回報錯字</span><span class="en">Report a wrong reading</span></a></span>
 </div></footer>
 
+<script src="scenes/tones.js?v=river-voice"></script>
 <script>
 // ---- language ----
 const root = document.documentElement;
 function setLang(l) {
   root.classList.toggle("lang-en", l === "en");
   root.lang = l === "en" ? "en" : "zh-Hant";
+  document.getElementById("lang").setAttribute("aria-label", l === "en" ? "切換至中文" : "Switch to English");
   document.getElementById("lang").textContent = l === "en" ? "中文" : "EN";
-  document.getElementById("out").dataset.ph = l === "en" ? "Chosen characters appear here" : "選好的字會出現在這裡";
+  document.getElementById("out").dataset.ph = l === "en" ? "Your text appears here" : "選好的字會出現在這裡";
+  document.getElementById("inp").setAttribute("aria-label", l === "en" ? "Type a Ruianese reading" : "輸入瑞安話拼音");
+  document.getElementById("prev").setAttribute("aria-label", l === "en" ? "Previous page" : "上一頁");
+  document.getElementById("next").setAttribute("aria-label", l === "en" ? "Next page" : "下一頁");
   try { localStorage.setItem("lang", l); } catch (e) {}
 }
 let saved = null;
 try { saved = localStorage.getItem("lang"); } catch (e) {}
 const urlLang = new URLSearchParams(location.search).get("lang");
 setLang(urlLang === "en" || urlLang === "zh" ? urlLang : saved || (navigator.language.startsWith("zh") ? "zh" : "en"));
-document.getElementById("lang").onclick = () => setLang(root.classList.contains("lang-en") ? "zh" : "en");
+document.getElementById("lang").onclick = () => { setLang(root.classList.contains("lang-en") ? "zh" : "en"); riverVoice.update(); };
 
 // ---- scheme tables ----
 const INITIALS = [
   ["b","p","不送氣","plain"],["p","pʰ","送氣","aspirated"],["bb","b","濁","voiced"],["m","m","",""],["f","f","",""],["v","v","濁","voiced"],
   ["d","t","不送氣","plain"],["t","tʰ","送氣","aspirated"],["dd","d","濁","voiced"],["n","n","",""],["l","l","",""],
   ["g","k","不送氣","plain"],["k","kʰ","送氣","aspirated"],["gg","g","濁","voiced"],["ng","ŋ","",""],["h","h","",""],["hh","ɦ","濁","voiced"],
-  ["j","tɕ","不送氣","plain"],["q","tɕʰ","送氣","aspirated"],["jj","dʑ","濁","voiced"],["nj","ȵ","",""],["x","ɕ","",""],["zs","ʑ","濁","voiced"],
-  ["z","ts","不送氣","plain"],["c","tsʰ","送氣","aspirated"],["zz","dz","濁","voiced"],["s","s","",""],["ss","z","濁","voiced"]];
-const FINALS = [["a","a"],["o","o"],["oe","ɔ"],["ae","æ"],["e","ə"],["eh","ɛ"],["i","i, ɿ"],["u","u"],["yu","y, ʉ"],
-  ["ai","ai"],["ei","ei"],["ao","au"],["ou","əʉ"],["ia","ia"],["iae","iæ"],["io","iɔ"],["iao","iau"],["iou","iəʉ"],["ie","ie"],
-  ["uai","uai"],["uo","uo"],["uoe","uɔ"],["yue","yɛ, yə"],["yo","yo"],["yoe","yɔ"],
+  ["j","tɕ","不送氣","plain"],["q","tɕʰ","送氣","aspirated"],["jj","dʑ","濁","voiced"],["nj","ȵ","",""],["x","ɕ","",""],
+  ["z","ts","不送氣","plain"],["c","tsʰ","送氣","aspirated"],["zz","dz","濁","voiced"],["s","s","",""],["ss","z","濁","voiced"],["y","ʑ, z̠","濁","voiced"]];
+const FINALS = [["a","a"],["o","o, ɔ"],["e","ə"],["eh","æ"],["ee","ɛ"],["i","i, ɿ, ie"],["u","u"],["yu","y, ʉ, yo, yɛ, yə"],
+  ["ai","ai"],["ei","ei"],["au","au"],["ou","əʉ"],["eu","書、度"],["vu","哥、苦"],["ia","ia"],["io","iɔ"],["iau","iau"],["iou","iəʉ"],["ieh","iæ"],
+  ["uai","uai"],["uo","uo, uɔ"],["ua","ua"],
   ["ang","aŋ"],["eng","eŋ"],["ong","oŋ"],["iang","iaŋ"],["iong","ioŋ"],["ng","ŋ̍"]];
-const TONES = [[1,"陰平","yin level","33","看","ke1"],[2,"陰上","yin rising","453","好","hae2"],[3,"陰去","yin departing","51","去","qyu3"],[4,"陰入","yin entering","323","說","syue4"],
-  [5,"陽平","yang level","31","人","ssang5"],[6,"陽上","yang rising","14","我","ng6"],[7,"陽去","yang departing","22","話","va7"],[8,"陽入","yang entering","212","日","ssa8"]];
+for(const row of document.querySelectorAll(".river-words")){
+  row.innerHTML=(row.id==="tone-strip" ? passageTones : riverTones).map(({glyph,number,initial,final,label})=>
+    `<button data-initial="${initial}" data-final="${final}" data-tone="${number}" aria-label="${glyph} ${label}">${glyph}</button>`).join("");
+}
+for (const [name, rows] of Object.entries({initials: INITIALS, finals: FINALS, tones: riverTones})) {
+  document.getElementById(name + "-count").textContent = rows.length;
+}
 const esc = s => s.replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
 document.getElementById("initials").innerHTML = INITIALS.map(([c,ipa,zh,en]) =>
   `<div class="cell"><b>${c}</b><span>${ipa}</span>${zh ? `<em><span class="zh">${zh}</span><span class="en">${en}</span></em>` : ""}</div>`).join("");
@@ -318,14 +402,14 @@ function contour(v) {
   const pts = [...v].map(Number), w = 200, h = 46, y = n => 4 + (5 - n) * (h - 8) / 4;
   const xs = pts.map((_, i) => 12 + i * (w - 24) / Math.max(1, pts.length - 1));
   const grid = [1,2,3,4,5].map(n => `<line x1="0" x2="${w}" y1="${y(n)}" y2="${y(n)}" stroke="var(--line)" stroke-width="1"/>`).join("");
-  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">${grid}<polyline points="${xs.map((x,i)=>x+","+y(pts[i])).join(" ")}" fill="none" stroke="var(--seal)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">${grid}<polyline pathLength="1" points="${xs.map((x,i)=>x+","+y(pts[i])).join(" ")}" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${xs[0]}" cy="${y(pts[0])}" r="4" fill="var(--accent)"/></svg>`;
 }
-document.getElementById("tones").innerHTML = TONES.map(([n,zh,en,v,ch,code]) =>
-  `<div class="tone"><span class="n">${n}</span><span class="nm"><span class="zh">${zh}</span><span class="en">${en}</span></span><span class="val">${v}</span>${contour(v)}<div class="ex"><b>${ch}</b><code>${code}</code></div></div>`).join("");
+document.getElementById("tones").innerHTML = riverTones.map(({number:n,zh,en,pitch:v,glyph:ch,reading:code}) =>
+  `<button class="tone" data-sample="${code.slice(0,-1)}" data-glyph="${ch}"><span class="n">${n}</span><span class="nm"><span class="zh">${zh}</span><span class="en">${en}</span></span><span class="val">${v}</span>${contour(v)}<span class="ex"><b>${ch}</b><code>${code}</code> ↗</span></button>`).join("");
 
 // ---- install tabs ----
 document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
-  document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-selected", x === t));
+  document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-pressed", x === t));
   document.querySelectorAll(".panel").forEach(p => p.hidden = p.dataset.os !== t.dataset.os);
 });
 const ua = navigator.userAgent;
@@ -335,9 +419,9 @@ else if (/Linux/.test(ua) && !/Android/.test(ua)) document.querySelector('.tab[d
 // ---- try-it keyboard (mirrors the speller rules in rime/ruianese.schema.yaml) ----
 const DERIVE = [
   [/^zz(i[a-z]+|y[a-z]*)$/, "jj$1"], [/^z(i[a-z]+|y[a-z]*)$/, "j$1"], [/^c(i[a-z]+|y[a-z]*)$/, "q$1"],
-  [/^ss(i[a-z]+|y[a-z]*)$/, "zs$1"], [/^s(i[a-z]+|y[a-z]*)$/, "x$1"],
-  [/^(b|p|bb|m|f|v|d|t|dd|n|l|g|k|gg|ng|h|hh|j|q|jj|nj|x|zs)?ie$/, "$1i"],
-  [/^(b|p|bb|m|f|v|d|t|dd|n|l|g|k|gg|ng|h|hh|j|q|jj|nj|x|zs)?yue$/, "$1yu"]];
+  [/^ssi([a-z]+)$/, "y$1"], [/^ssy([a-z]*)$/, "y$1"], [/^s(i[a-z]+|y[a-z]*)$/, "x$1"],
+  [/^(b|p|bb|m|f|v|d|t|dd|n|l|g|k|gg|ng|h|hh|j|q|jj|nj|x)?ie$/, "$1i"],
+  [/^(b|p|bb|m|f|v|d|t|dd|n|l|g|k|gg|ng|h|hh|j|q|jj|nj|x)?yue$/, "$1yu"]];
 const memo = new Map();
 function spellings(syl) {
   const base = syl.replace(/[1-8]$/, "");
@@ -348,23 +432,40 @@ function spellings(syl) {
 }
 let INDEX = null, KEYS = null;
 function build(lex) {
-  const idx = new Map();
+  const idx = new Map(), characters = new Set(), words = new Set(), syllables = new Set();
   lex.forEach((e, i) => {
+    ([...e[0]].length === 1 ? characters : words).add(e[0]);
+    const reading = e[1].split(" ");
+    for (const syl of reading) syllables.add(syl.replace(/[1-8]$/, ""));
     if (/[\u{20000}-\u{3FFFF}]/u.test(e[0])) return; // most fonts cannot draw these rare characters
     let combos = [""];
-    for (const syl of e[1].split(" ")) {
+    for (const syl of reading) {
       const next = [];
       for (const c of combos) for (const s of spellings(syl)) if (next.length < 32) next.push(c + s);
       combos = next;
     }
     for (const k of new Set(combos)) { if (!idx.has(k)) idx.set(k, []); idx.get(k).push(i); }
   });
+  $("char-count").textContent = characters.size.toLocaleString();
+  $("word-count").textContent = words.size.toLocaleString();
+  $("syllable-count").textContent = syllables.size.toLocaleString();
   INDEX = idx; KEYS = [...idx.keys()].sort();
 }
 let LEX = [];
 const $ = id => document.getElementById(id);
 const inp = $("inp"), out = $("out"), candsEl = $("cands");
-let buf = "", cands = [], page = 0;
+let buf = "", cands = [], page = 0, sample = null;
+function practice(query, glyph) {
+  matchReading(glyph);
+  $("back-to-spelling").hidden = $("return-scene").hidden = $("back-to-film").hidden = true;
+  sample = {query, glyph};
+  buf = inp.value = query;
+  page = 0;
+  render();
+  inp.focus({preventScroll:true});
+  inp.setSelectionRange(buf.length, buf.length);
+}
+
 function lookup(q) {
   const seen = new Set(), res = [];
   const add = (ids, len) => { for (const i of ids) { const [t, c, w] = LEX[i]; if (!seen.has(t)) { seen.add(t); res.push({ t, c, w, len }); } } };
@@ -387,54 +488,165 @@ function lookup(q) {
 const sup = c => c.replace(/[1-8]/g, d => "⁰¹²³⁴⁵⁶⁷⁸"[d]);
 function render() {
   if (!INDEX) return;
-  if (!buf) { candsEl.innerHTML = ""; return; }
-  cands = lookup(buf);
-  const pages = Math.max(1, Math.ceil(cands.length / 9)); page = Math.min(page, pages - 1);
+  cands = buf ? lookup(buf) : [];
+  if (sample?.query !== buf) sample = null;
+  const match = sample ? cands.findIndex(c => c.t === sample.glyph) : -1;
+  if (match >= 0 && !sample.located) {
+    page = Math.floor(match / 9);
+    sample.located = true;
+  }
+  document.querySelectorAll(".examples button").forEach(button =>
+    button.setAttribute("aria-pressed", button.firstChild.textContent === sample?.glyph));
+  const pages = Math.ceil(cands.length / 9);
+  page = Math.max(0, Math.min(page, pages - 1));
+  $("pager").hidden = pages < 2;
+  $("pages").textContent = pages ? (page + 1) + " / " + pages : "";
+  $("prev").disabled = page === 0;
+  $("next").disabled = page >= pages - 1;
   const shown = cands.slice(page * 9, page * 9 + 9);
-  candsEl.innerHTML = shown.length
-    ? shown.map((c, i) => `<button class="cand" data-i="${page * 9 + i}"><i>${i + 1}</i>${esc(c.t)}<sup>${esc(sup(c.c))}</sup></button>`).join("") +
-      (pages > 1 ? `<span class="pager"><button data-p="-1" aria-label="previous">‹</button><button data-p="1" aria-label="next">›</button></span>` : "")
-    : `<span class="hint">${root.classList.contains("lang-en") ? "No match" : "沒有這個拼音"}</span>`;
+  if (shown.length) {
+    candsEl.innerHTML = shown.map((c, i) =>
+      `<button class="cand${page * 9 + i === match ? " example" : ""}" data-i="${page * 9 + i}"><i>${i + 1}</i><span>${esc(c.t)}</span><sup>${esc(sup(c.c))}</sup></button>`).join("");
+  } else {
+    candsEl.innerHTML = buf
+      ? '<div class="hint"><span class="zh">沒有這個拼音</span><span class="en">No match</span></div>'
+      : '<div class="hint"><span class="zh">輸入拼音，不用打聲調。</span><span class="en">Type a reading without tones.</span></div>';
+  }
+}
+function append(text) {
+  out.textContent += text;
+  out.scrollTop = out.scrollHeight;
 }
 function pick(i) {
   const c = cands[i]; if (!c) return;
-  out.textContent += c.t;
+  append(c.t);
   buf = buf.slice(c.len); inp.value = buf; page = 0; render();
 }
 candsEl.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
-  if (b.dataset.i) pick(+b.dataset.i);
-  else if (b.dataset.p) { page = Math.max(0, page + +b.dataset.p); render(); }
+  pick(+b.dataset.i);
   inp.focus();
 });
-inp.addEventListener("input", () => {
-  let v = inp.value.toLowerCase();
-  const last = v.slice(-1);
-  if (last === " " || /[1-9]/.test(last)) {
-    v = v.slice(0, -1); inp.value = buf = v.replace(/[^a-z']/g, "");
-    if (buf) pick(last === " " ? page * 9 : page * 9 + +last - 1);
+$("prev").onclick = () => { page--; render(); inp.focus(); };
+$("next").onclick = () => { page++; render(); inp.focus(); };
+function updateInput() {
+  const raw = inp.value.toLowerCase();
+  const last = raw.slice(-1);
+  const query = raw.replace(/[^a-z]/g, "");
+  if (query !== buf) {
+    buf = query;
+    page = 0;
+    render();
+  }
+  if (inp.value !== buf) inp.value = buf;
+  if (buf && /[1-9 ]/.test(last)) pick(page * 9 + (last === " " ? 0 : +last - 1));
+}
+inp.addEventListener("input", e => { if (!e.isComposing) updateInput(); });
+inp.addEventListener("compositionend", updateInput);
+inp.addEventListener("keydown", e => {
+  if (e.isComposing) return;
+  if (buf && (e.key === " " || /^[1-9]$/.test(e.key)) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    e.preventDefault();
+    pick(page * 9 + (e.key === " " ? 0 : +e.key - 1));
     return;
   }
-  inp.value = buf = v.replace(/[^a-z']/g, ""); page = 0; render();
-});
-inp.addEventListener("keydown", e => {
-  if (e.key === "Enter" && buf) { out.textContent += buf; buf = inp.value = ""; render(); e.preventDefault(); }
+  if (e.key === "Enter" && buf) { append(buf); buf = inp.value = ""; render(); e.preventDefault(); }
   else if (e.key === "Escape") { buf = inp.value = ""; render(); }
   else if (e.key === "Backspace" && !buf) { out.textContent = [...out.textContent].slice(0, -1).join(""); e.preventDefault(); }
   else if ((e.key === "=" || e.key === "PageDown") && buf) { page++; render(); e.preventDefault(); }
   else if ((e.key === "-" || e.key === "PageUp") && buf) { page = Math.max(0, page - 1); render(); e.preventDefault(); }
 });
-document.querySelectorAll(".chip").forEach(b => b.onclick = () => { buf = inp.value = b.dataset.q; page = 0; render(); inp.focus(); });
+document.querySelectorAll('nav a[href="#try"], .cta a[href="#try"]').forEach(link => link.onclick = () => {
+  // Wait for native fragment navigation to finish moving focus.
+  requestAnimationFrame(() => {
+    inp.focus({preventScroll:true});
+    inp.select();
+    if (innerWidth <= 900) document.querySelector(".demo").scrollIntoView({block:"center"});
+  });
+});
+// Select the prefilled example on first focus so typing replaces it.
+inp.addEventListener("focus", () => inp.select(), {once:true});
+document.querySelectorAll(".chip").forEach(b => b.onclick = () => { sample = null; buf = inp.value = b.dataset.q; page = 0; render(); inp.focus(); });
 $("clear").onclick = () => { out.textContent = ""; buf = inp.value = ""; render(); inp.focus(); };
-$("copy").onclick = () => { navigator.clipboard?.writeText(out.textContent); };
+
 fetch("data/lexicon.json").then(r => r.json()).then(lex => {
   LEX = lex; build(lex);
-  if (!buf) { buf = inp.value = "ssang"; }
+  schedulePaint();
+  if (!buf && document.activeElement !== inp) buf = inp.value = "ssang";
+  $("status").classList.add("ready");
   $("status").innerHTML = `<span class="zh">${lex.length.toLocaleString()} 條字詞</span><span class="en">${lex.length.toLocaleString()} entries</span>`;
   render();
 }).catch(() => {
+  $("status").classList.remove("ready");
   $("status").innerHTML = `<span class="zh">字典載入失敗</span><span class="en">Could not load the dictionary</span>`;
 });
+
+// ---- reading progress and tone contours ----
+const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
+const nav = document.querySelector("nav");
+const progress = document.querySelector(".progress");
+const links = [...document.querySelectorAll('nav .links a[href^="#"], .install-link')].sort((a,b) =>
+  document.querySelector(a.hash).getBoundingClientRect().top - document.querySelector(b.hash).getBoundingClientRect().top);
+const sections = links.map(link => document.querySelector(link.hash));
+let frame = 0;
+function paint() {
+  frame = 0;
+  const limit = Math.max(1, root.scrollHeight - innerHeight);
+  const fraction = Math.max(0, Math.min(1, scrollY / limit));
+  let active = -1;
+  nav.classList.toggle("raised", scrollY > 30);
+  sections.forEach((section, i) => {
+    if (section.getBoundingClientRect().top <= innerHeight * .3 || fraction >= .999) active = i;
+  });
+  links.forEach((link, i) => {
+    if ((i === active) === link.hasAttribute("aria-current")) return;
+    if (i === active) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  });
+  if (typeof renderJourney === "function") renderJourney();
+  if (typeof paintPitch === "function") paintPitch();
+  progress.style.transform = motion.matches ? "scaleX(" + fraction + ")" : "";
+}
+function schedulePaint() {
+  if (!frame) frame = requestAnimationFrame(paint);
+}
+window.addEventListener("scroll", schedulePaint, {passive:true});
+window.addEventListener("resize", schedulePaint);
+motion.addEventListener("change", schedulePaint);
+if ("ResizeObserver" in window) new ResizeObserver(schedulePaint).observe(document.body);
+schedulePaint();
+
+if ("IntersectionObserver" in window && motion.matches) {
+  const reveal = new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      if (!isIntersecting) continue;
+      target.classList.add("arrived");
+      reveal.unobserve(target);
+    }
+  });
+  document.querySelectorAll("section h2, .cell, .tone, .steps li, .help, .stat").forEach(el => reveal.observe(el));
+}
+
+// Interpolate between the pitch samples at the cursor's horizontal position.
+document.querySelectorAll(".tone svg").forEach(svg => {
+  const points = svg.querySelector("polyline").points, marker = svg.querySelector("circle");
+  svg.closest(".tone").addEventListener("pointermove", e => {
+    if (!motion.matches || !finePointer.matches || e.pointerType === "touch") return;
+    const rect = svg.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width * svg.viewBox.baseVal.width;
+    const pos = Math.min(points.length - 1, Math.max(0, (x - points[0].x) / (points[1].x - points[0].x)));
+    const left = Math.min(Math.floor(pos), points.length - 2);
+    const a = points[left], b = points[left + 1];
+    marker.setAttribute("cx", a.x + (b.x - a.x) * (pos - left));
+    marker.setAttribute("cy", a.y + (b.y - a.y) * (pos - left));
+  });
+});
 </script>
+<script src="scenes/voices.js"></script>
+<script src="scenes/controls.js?v=river-voice"></script>
+<script src="scenes/estuary.js?v=river-voice"></script>
+<script src="scenes/day.js?v=river-voice"></script>
+<script src="scenes/journey.js?v=river-voice"></script>
 </body>
 </html>
