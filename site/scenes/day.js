@@ -2,12 +2,13 @@
 // stationary reader can still watch the boatman, birds and ripples.
 const {renderDay, pauseDay} = (() => {
   const canvas = $("day-film"), ctx = canvas.getContext("2d", {alpha:false});
+  const compact = matchMedia("(pointer: coarse), (max-width: 740px)").matches;
   const draw = createEstuary((width,height) => {
     const sheet = document.createElement("canvas");
     sheet.width = width;
     sheet.height = height;
     return sheet;
-  }, Path2D);
+  }, Path2D, compact);
   const screen = canvas.parentElement, info = screen.querySelector(".day-info");
   const controls = screen.querySelector(".day-controls"), toggle = $("day-toggle");
   const moments = [...info.querySelectorAll(".moment")], takes = [...controls.querySelectorAll(".take")];
@@ -47,14 +48,22 @@ const {renderDay, pauseDay} = (() => {
   const intro = document.querySelector(".intro");
   let x = 0, y = 0, aimX = 0, aimY = 0, playback = 0, expected = 0, returnTo = 0;
 
-  // Keep the backing store proportional to the stage even in portrait.
+  // Changing either canvas dimension clears its pixels. Record the desired
+  // dimensions here and commit them only in the frame that repaints the scene.
+  let width=0, height=0, dirty=true;
+  let phase=0, linked=null, lastOverlay=-1, lastPhase=-1;
   function resizeFilm() {
     const w=screen.clientWidth, h=screen.clientHeight;
-    const scale=Math.min(2,devicePixelRatio,2200/Math.max(w,h));
     if(!w || !h) return;
-    openingSpace=1-(intro.offsetTop+intro.offsetHeight)/h;
-    canvas.width=Math.round(w*scale);
-    canvas.height=Math.round(h*scale);
+    const scale=compact ? Math.min(devicePixelRatio,1.5,Math.sqrt(1100000/(w*h)))
+                        : Math.min(devicePixelRatio,2,2200/Math.max(w,h));
+    const nextW=Math.round(w*scale), nextH=Math.round(h*scale);
+    const space=1-(intro.offsetTop+intro.offsetHeight)/h;
+    if(width===nextW && height===nextH && openingSpace===space)return;
+    width=nextW;
+    height=nextH;
+    openingSpace=space;
+    dirty=true;
     refresh();
   }
   if ("ResizeObserver" in window) {
@@ -67,8 +76,10 @@ const {renderDay, pauseDay} = (() => {
 
   function animate(now) {
     frame = 0;
-    if (!visible || document.hidden || player.open) return;
-    if (!prev || now-prev >= 1000/32 || position !== drawn || !moving) {
+    if (!visible || document.hidden || player.open) {prev=0;return;}
+    if (!width || !height) return;
+    const trackingVoice=voiceProgress!==null && voiceProgress<1;
+    if (dirty || trackingVoice || !prev || now-prev >= 1000/32 || position !== drawn || !moving) {
       const dt = prev ? Math.min(.08,(now-prev)/1000) : 0;
       if (moving) seconds += dt;
       prev = now;
@@ -77,10 +88,10 @@ const {renderDay, pauseDay} = (() => {
       // Ease wheel steps without intercepting native scrolling. Anchor jumps,
       // reduced motion and the end of the film must land on the exact frame.
       const delta = position-drawn;
-      if (moving && !playback && Math.abs(delta)<.21 && Math.abs(delta)>.0001) {
+      if (drawn>=0 && moving && !playback && Math.abs(delta)<.21 && Math.abs(delta)>.0001) {
         // Critically damped follow. Preserve the velocity across wheel events
         // to avoid a fresh burst of speed on every tick of a mouse wheel.
-        const rate=22, decay=Math.exp(-rate*dt);
+        const rate=compact ? 28 : 22, decay=Math.exp(-rate*dt);
         const slope=speed-rate*delta;
         drawn=position+(-delta+slope*dt)*decay;
         speed=(speed-rate*slope*dt)*decay;
@@ -88,13 +99,24 @@ const {renderDay, pauseDay} = (() => {
         drawn=position;
         speed=0;
       }
-      showTone(drawn*duration);
-      draw(ctx,drawn,seconds,x,y,canvas.width,canvas.height,openingSpace,voiceProgress);
+      if (drawn!==lastOverlay || phase!==lastPhase || dirty) {
+        showTone(drawn*duration);
+        paintOverlay(drawn,phase,linked);
+        lastOverlay=drawn;
+        lastPhase=phase;
+      }
+      if (phase<2/3) {
+        if(canvas.width!==width)canvas.width=width;
+        if(canvas.height!==height)canvas.height=height;
+        draw(ctx,drawn,seconds,x,y,width,height,openingSpace,voiceProgress);
+      }
+      dirty=false;
     }
     if (moving) frame = requestAnimationFrame(animate);
   }
   function refresh() {
-    if (!frame) frame = requestAnimationFrame(animate);
+    // journey.js supplies the first position after its helpers are loaded.
+    if (linked!==null && !frame) frame = requestAnimationFrame(animate);
   }
   function pauseDay() {
     cancelAnimationFrame(playback);
@@ -161,9 +183,9 @@ const {renderDay, pauseDay} = (() => {
       watch();
     }
   });
-  for (const type of ["wheel","touchstart","pointerdown","keydown","resize","hashchange"]) {
+  for (const type of ["wheel","touchstart","pointerdown","keydown","hashchange"]) {
     window.addEventListener(type,event=>{
-      if (!event.composedPath().includes(toggle) || type==="wheel") pauseDay();
+      if (playback && (!event.composedPath().includes(toggle) || type==="wheel")) pauseDay();
     },{passive:true});
   }
   if ("IntersectionObserver" in window) {
@@ -178,17 +200,23 @@ const {renderDay, pauseDay} = (() => {
     else refresh();
   });
 
-  function renderDay(p,phase,mx,my,linked) {
+  function renderDay(p,nextPhase,mx,my,nextLinked) {
     if(voiceProgress!==null && Math.abs(scrollY-expected)>1){
       riverVoice.stop();
       voiceProgress=null;
     }
+    if(linked!==nextLinked)dirty=true;
+    linked=nextLinked;
+    phase=nextPhase;
     position = p;
     aimX = mx;
     aimY = my;
-    moving = linked && phase < 1;
-    if (!moving) { x=0; y=0; pauseDay(); }
+    moving = linked && phase < 2/3;
+    if (!moving) { x=0; y=0; if(playback)pauseDay(); }
+    if(!moving && !dirty && lastPhase===phase && lastOverlay===position)return;
     refresh();
+  }
+  function paintOverlay(p,phase,linked) {
     const time = p*duration;
     const show = ramp((time-2.88)/1.44)*(1-ramp(phase/.27));
     const cut = Math.min(...starts.slice(1).map(start=>Math.abs(p-start)*duration));

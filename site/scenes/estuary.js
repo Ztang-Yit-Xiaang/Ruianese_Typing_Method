@@ -1,6 +1,6 @@
 // The web scroll and the film export share this drawing. Progress controls the
 // landscape, while seconds controls the continuous motion of its inhabitants.
-function createEstuary(makeCanvas, Path) {
+function createEstuary(makeCanvas, Path, compact=false) {
   const tones=typeof module!=="undefined" ? require("./tones.js") : {passageTones,riverToneAt,pitchAt};
   const paper = "#f9f8f2", ink = "#203f3c", red = "#c54632", pine = "#315955";
   const {sin,cos,PI} = Math, tau = 2*PI;
@@ -29,8 +29,9 @@ function createEstuary(makeCanvas, Path) {
   }
   // Bake the fine ridgelines once; keep the strata separate for parallax.
   function plate(w,h,draw) {
-    const canvas=makeCanvas(w*1.5,h*1.5);
-    c=canvas.getContext("2d"); c.scale(1.5,1.5); draw();
+    const density=compact ? 1.15 : 1.5;
+    const canvas=makeCanvas(Math.ceil(w*density),Math.ceil(h*density));
+    c=canvas.getContext("2d"); c.scale(density,density); draw();
     return (x,y)=>c.drawImage(canvas,x,y,w,h);
   }
   const hills = [
@@ -84,6 +85,45 @@ function createEstuary(makeCanvas, Path) {
     if(stroke) {c.lineWidth=width;c.strokeStyle=stroke;c.stroke();}
   }
   const wash="#c2cfc6", slate="#597771", shade="#e0e6dd";
+  // At phone scale, many complete shop fronts fit into a few pixels.
+  // Keep the silhouettes and perspective, batching the window mullions,
+  // quay courses and roof tiles instead of stroking subpixel ornaments.
+  function smallFront(a,b,h,bays,balcony) {
+    const span=b-a;
+    const face=(y,z,fill)=>polygon([[a,a*y],[b,b*y],[b,b*z],[a,a*z]],fill);
+    polygon([[b,b*.41],[b*1.34,b*.41],[b*1.34,-b*h],[b*1.18,-b*(h+.16)],[b,-b*h]],paper,pine);
+    face(-h,.41,paper);
+    face(.27,.41,slate);
+    face(-h+.045,-.075,balcony?pine:slate);
+    face(-.02,.245,ink);
+    const course=y=>{c.moveTo(a,a*y);c.lineTo(b,b*y)};
+    c.beginPath();
+    course(.34);course(.38);
+    for(let i=0;i<bays;i++){
+      const u=a+i*span/bays;
+      c.moveTo(u,-u*h);c.lineTo(u,.265*u);
+    }
+    c.strokeStyle=paper;c.lineWidth=Math.max(1,b*.013);c.stroke();
+    c.beginPath();
+    const bars=4;
+    for(let j=1;j<bays*bars;j++){
+      const u=a+j*span/(bays*bars);
+      c.moveTo(u,(-h+.045)*u);c.lineTo(u,-.075*u);
+      if(j%bars){c.moveTo(u,.045*u);c.lineTo(u,.23*u)}
+    }
+    c.strokeStyle=wash;c.lineWidth=.8;c.stroke();
+    for(const [edge,depth] of [[-.046,.04],[-h,.125]]){
+      polygon([[a*1.11,a*(edge-depth)],[b*1.11,b*(edge-depth)],[b*.93,b*edge],[a*.93,a*edge]],pine,ink,1.4);
+      c.beginPath();
+      for(let j=0;j<=18;j++){
+        const d=a+span*j/18;
+        c.moveTo(1.11*d,(edge-depth)*d);c.lineTo(.93*d,edge*d);
+      }
+      c.strokeStyle=wash;c.lineWidth=.7;c.stroke();
+    }
+    line(a,.41*a,b,.41*b,pine,1.5);
+  }
+
   function riverfront(a,b,h,bays,balcony) {
     // Coordinates relative to the vanishing point. d grows towards the viewer.
     const point=(d,e,setback=0)=>[d*(1+setback),d*e];
@@ -198,25 +238,38 @@ function createEstuary(makeCanvas, Path) {
     const near=f/(limit*1.86);
     for(let i=lots.length-1;i>=0;i--){
       const lot=lots[i], z=lot.z-eye, far=lot.far-eye;
-      if(far<=near || far>18) continue;
+      if(far<=near || far>15.1) continue;
       const a=f/far, b=f/Math.max(near,z);
-      group(0,0,1,1-ease((far-4.1)/11));
+      const opacity=1-ease((far-4.1)/11);
+      group(0,0,1,opacity);
+      if(compact && b-a<14){
+        // Distant lots use a single wash. Fade in the facade as it approaches.
+        polygon([[a,.41*a],[a,-a*(lot.height+.08)],[b,-b*(lot.height+.08)],[b,.41*b]],shade);
+        line(a,-a*lot.height,b,-b*lot.height,pine,1.6);
+        line(a,.35*a,b,.35*b,slate,2.4);
+        line(a,0,b,0,slate,2);
+        if(b-a<=6){c.restore();continue}
+        c.globalAlpha*=ease((b-a-6)/8);
+      }
       if(lot.tree){
         group(b*1.19,-b*.16,b*.005,.58);
         copse(-165,-205);c.restore();
       }
-      polygon([[a,.30*a],[b,.30*b],[b,.41*b],[a,.41*a]],slate,ink);
-      for(let j=0;j<4;j++){
-        const k=.338+.018*j;
-        line(a,k*a,b,k*b,shade,.85);
-        for(let m=1;m<9;m++) {
-          const d=a+(b-a)*(m-.5*(j%2))/9;
-          line(d,k*d,d,(k+.018)*d,wash,.8);
+      if(compact)smallFront(a,b,lot.height,lot.bays,lot.gallery);
+      else {
+        polygon([[a,.30*a],[b,.30*b],[b,.41*b],[a,.41*a]],slate,ink);
+        for(let j=0;j<4;j++){
+          const k=.338+.018*j;
+          line(a,k*a,b,k*b,shade,.85);
+          for(let m=1;m<9;m++) {
+            const d=a+(b-a)*(m-.5*(j%2))/9;
+            line(d,k*d,d,(k+.018)*d,wash,.8);
+          }
         }
+        riverfront(a,b,lot.height,lot.bays,lot.gallery);
+        line(a,.34*a,b,.34*b,ink,2);
+        line(a,.41*a,b,.41*b,pine,1.6);
       }
-      riverfront(a,b,lot.height,lot.bays,lot.gallery);
-      line(a,.34*a,b,.34*b,ink,2);
-      line(a,.41*a,b,.41*b,pine,1.6);
       const d=f/(far-.19);
       if(lot.steps && d<limit*1.6 && d>0){
         for(let j=0;j<7;j++){
@@ -270,11 +323,13 @@ function createEstuary(makeCanvas, Path) {
     const wall=[...deck,[1.067,level],...rim(1).reverse(),[-1.067,level]];
     polygon(wall,"#e1e6da",ink,.004);
     c.save(); c.clip();
+    c.beginPath();
     for(let j=-8;j<8;j++){
       const y=j*.055;
-      line(-1.1,y,1.1,y,slate,.0015);
-      for(let x=-1.1+(j%2)*.076;x<1.1;x+=.152)line(x,y,x,y+.055,slate,.001);
+      c.moveTo(-1.1,y);c.lineTo(1.1,y);
+      for(let x=-1.1+(j%2)*.076;x<1.1;x+=.152){c.moveTo(x,y);c.lineTo(x,y+.055)}
     }
+    c.strokeStyle=slate;c.lineWidth=.0012;c.stroke();
     c.restore();
     polygon([...rim(1,.752),...rim(1).reverse()],paper,pine,.004);
     for(let j=-18;j<=18;j++){
@@ -301,7 +356,8 @@ function createEstuary(makeCanvas, Path) {
   // Ripples vary in length and spacing with depth; they never re-seed between frames.
   const waves=Array.from({length:390},()=>[245+random()*1040,523+random()*291,4+random()**3*124,random()*tau]);
   function water(t,p,light,enter,eye) {
-    for(const [x,y,w,a] of waves) {
+    for(let i=0;i<waves.length;i+=compact ? 2 : 1) {
+      const [x,y,w,a]=waves[i];
       const phase=a+t*(.8+y*.001), u=x+10*sin(phase)+p*18;
       const depth=(y-523)/291;
       const v=y+1.5*sin(phase*.6)+enter*(400*((depth+eye*.07)%1)-291*depth);
@@ -444,7 +500,7 @@ function createEstuary(makeCanvas, Path) {
     const width=Math.ceil(w*1.22), limit=width/2, key=[eye,f,width,dusk].join("/");
     if(lastKey!==key){
       lastKey=key;
-      const target=c, scale=Math.min(1.24,2200/width);
+      const target=c, scale=Math.min(compact ? 1 : 1.24,2200/width);
       const pixels=Math.ceil(width*scale);
       if(!banks || banks.width!==pixels) banks=makeCanvas(pixels,Math.ceil(900*scale));
       c=banks.getContext("2d");
@@ -460,7 +516,7 @@ function createEstuary(makeCanvas, Path) {
       c.transform(1,side*.82,0,-1,0,0);
       c.drawImage(banks,-limit+2*sin(t*1.6),-480,width,900);
       c.restore();
-      for(let i=0;i<140;i++){
+      for(let i=0;i<(compact ? 56 : 140);i++){
         const x=(i*113%997)/997*limit,y=x*.41+7+(i*29)%131;
         const u=side*x+5*sin(t+i),r=7+11*(1+cos(i+t));
         line(u-r,y,u+r,y,i%3?"#f9f8f2ad":"#31595530",1.85);
