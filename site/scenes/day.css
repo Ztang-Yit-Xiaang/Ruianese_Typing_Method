@@ -1,0 +1,128 @@
+/* The same paper covers the canvas, the type and the keyboard. */
+.day-screen{grid-area:1/1;position:relative;min-height:100dvh;overflow:hidden}
+.estuary{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.day-info,.day-controls{position:absolute;left:var(--gutter);opacity:0}
+.day-info{top:36%;text-align:left}
+.moment p{font:500 clamp(15px,1.4vw,21px) var(--song);letter-spacing:.1em;color:var(--mute);margin:0 0 14px}
+.moment button{display:flex;align-items:baseline;gap:.17em;font:650 clamp(68px,min(10vw,17svh),150px)/1.1 var(--song)}
+.moment code{font:400 .32em var(--mono)}
+.moment small{align-self:center;border:1px solid var(--accent);color:var(--accent);border-radius:40px;padding:8px 14px;font:500 14px var(--sans)}
+.moment button:hover small{background:var(--accent);color:white}
+.day-controls{display:flex;align-items:center;gap:15px;bottom:5%;text-align:left;color:var(--ink2)}
+.day-controls button{min-height:42px}
+#day-toggle,#day-expand{display:grid;place-items:center;width:40px;height:40px;min-height:40px;border:1px solid #284f4940;border-radius:50%}
+#day-toggle:hover,#day-expand:hover{background:var(--ice)}
+#day-toggle svg{width:15px;fill:currentColor}
+#day-expand svg{width:16px}
+#day-toggle:not(.playing) path:last-child,#day-toggle:not(.playing)>span:last-child,
+#day-toggle.playing path:first-child,#day-toggle.playing>span:nth-child(2){display:none}
+.take{position:relative;font:500 13px var(--sans);letter-spacing:.04em;white-space:nowrap;min-width:66px}
+.take::before,.take::after{content:"";position:absolute;inset:auto 0 2px;height:2px;border-radius:4px;background:var(--line)}
+.take::after{background:var(--accent);transform-origin:left;transform:scaleX(var(--fill,0))}
+.take[aria-current],.take:hover{color:var(--accent)}
+#ink-player{width:min(96vw,1240px);padding:0 18px 14px;border:0;background:var(--paper);color:var(--ink);border-radius:14px}
+#ink-player::backdrop{background:#102522ad;backdrop-filter:blur(8px)}
+#ink-player video{width:100%;max-height:74svh;display:block;aspect-ratio:16/9;margin-bottom:8px}
+#ink-player a{font-size:14px}
+
+/* Keep the river in the centre of the viewport and let the controls float
+   over the foreground water, clear of the boat and bridge opening. */
+.day-screen::before{
+  content:"";position:absolute;inset:auto 0 0;height:18%;pointer-events:none;
+  background:linear-gradient(transparent,#f9f8f2e8 72%,var(--paper));
+  opacity:var(--river,0);z-index:1
+}
+.day-controls{z-index:2;left:50%;translate:-50% 0;bottom:max(2.6%,env(safe-area-inset-bottom));gap:clamp(7px,2vw,24px)}
+.canal .day-info{
+  top:5%;left:50%;transform:translateX(-50%);text-align:center;
+  width:max-content;max-width:96%;text-shadow:0 0 8px var(--paper)
+}
+.canal .day-info::before{
+  content:"";position:absolute;inset:-70% -50%;z-index:-1;
+  background:radial-gradient(ellipse,#f9f8f2ee 28%,transparent 70%);pointer-events:none
+}
+.canal .moment p{margin-bottom:6px;color:var(--ink2);font-size:clamp(13px,1.9svh,18px)}
+.canal .moment button{margin:auto;font-size:clamp(44px,8svh,86px);gap:.28em}
+.canal .moment code{font-size:.42em}
+.moment small{background:var(--paper);white-space:nowrap}
+nav.immersed:not(.open):not(:focus-within):not(:hover){transform:translateY(-100%);box-shadow:none}
+nav.immersed::after{content:"";position:absolute;inset:100% 0 auto;height:8px}
+@media(prefers-reduced-motion:no-preference){nav{transition:transform .32s ease}}
+@media(max-width:960px){.hero{--gutter:5vw}}
+@media(orientation:portrait),(max-width:740px) and (min-height:560px){
+  .day-info{top:calc(var(--bar) + 6svh);left:0;right:0;text-align:center}
+  .moment button{margin:auto;font-size:clamp(65px,18vw,105px)}
+  .take{min-width:clamp(52px,15vw,75px);font-size:12px}
+  .canal .day-info{top:7%}
+  .canal .moment button{font-size:clamp(48px,14vw,80px)}
+}
+@media(max-height:559px){
+  .day-controls{bottom:1.4%;gap:10px}
+  .take{min-width:56px;font-size:12px}
+  .moment button{font-size:55px}
+  .canal .day-info{top:3%}
+  .canal .moment p{margin:0}
+  .canal .moment button{font-size:37px}
+}
+
+.tone-ending .day-info::before{display:none}
+@media(max-width:480px){
+  .day-controls{width:96%;justify-content:space-evenly;gap:3px}
+  .day-controls .take{min-width:0;letter-spacing:0;font-size:clamp(11px,3vw,12px)}
+  #day-expand,#day-toggle{width:34px;height:34px;min-height:34px}
+}
+
+#tone-strip{
+  position:absolute;left:50%;top:81.5%;transform:translate(-50%,-50%);z-index:2;
+  margin:0;width:min(90%,490px);opacity:0;color:var(--ink2)
+}
+#tone-strip button{border-color:transparent;height:clamp(38px,6.5svh,52px)}
+#tone-strip button:hover:not([aria-pressed=true]){border-color:currentColor}
+@media(max-height:560px){
+  #tone-strip{top:79%;width:min(88%,390px)}
+  #tone-strip button{height:33px;font-size:20px}
+}
+
+/* Sound controls belong to the selected word, above the landscape. */
+.tone-line{display:flex;align-items:center;justify-content:center;gap:16px}
+.canal .tone-line button{margin:0}
+#replay-tone:hover{color:var(--accent)}
+.voice-tools{display:flex;align-items:center;gap:14px;margin-top:8px;color:var(--mute);font-size:14px}
+.voice-tools button{display:inline-flex;align-items:center;gap:5px;min-height:36px;color:var(--accent)}
+.voice-tools .icon{width:15px;height:15px}
+.canal .moment .voice-tools{justify-content:center}
+.canal .moment .voice-tools button{margin:0;font:500 14px var(--sans);align-items:center}
+.canal.tone-ending .day-info{top:8%}
+.river-words button.recorded{position:relative}
+.river-words button.recorded::after{content:"";position:absolute;bottom:3px;left:50%;width:4px;height:4px;border-radius:50%;background:currentColor}
+#recorder{width:min(540px,94vw);max-height:92dvh;border:1px solid var(--line);padding:4px clamp(15px,4vw,32px);background:var(--paper);color:var(--ink);border-radius:12px}
+#recorder::backdrop{background:#10252299;backdrop-filter:blur(8px)}
+#recorder .film-bar{border-bottom:1px solid var(--line)}
+#recorder-title{font:700 22px var(--song)}
+#recorder button:disabled{opacity:.38;cursor:default}
+#recorder .river-words{gap:clamp(3px,1vw,10px)}
+#recorder .river-words button{font-size:clamp(19px,5vw,26px)}
+#recorder .film-bar:last-child{border-top:1px solid var(--line);border-bottom:0}
+.take-demo{display:grid;grid-template-columns:38% 1fr;align-items:center;text-align:center;margin:26px 0;gap:14px}
+#take-word{display:block;font:700 clamp(54px,11vw,78px)/1.2 var(--song)}
+#take-code{font-size:13px}
+#take-curve svg{display:block;width:100%;height:66px;overflow:visible}
+.record-actions,.take-files{display:flex;align-items:center;justify-content:center;gap:clamp(16px,4vw,32px)}
+#record-take.live{background:var(--accent)}
+.record-actions button,#remove-take,.import-take,#export-takes{min-height:42px;color:var(--teal);font-weight:500}
+#record-take{color:white}
+#take-notice{text-align:center;color:var(--mute);font-size:14px;min-height:24px;margin:10px 0}
+.take-files{border-top:1px solid var(--line);justify-content:space-between;font-size:14px;padding-top:8px}
+.import-take{position:relative;cursor:pointer;display:inline-flex;align-items:center}
+.import-take:focus-within{outline:2px solid var(--teal)}
+#take-file{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+.take-note{font-size:13px;color:var(--mute);margin:4px 0 16px}
+#export-takes{color:var(--accent)}
+@media(max-height:620px){
+  .canal.tone-ending .day-info{top:2%}
+  .canal.tone-ending .moment button{font-size:37px}
+  .canal.tone-ending .moment .voice-tools button{font-size:14px}
+}
+@media(max-height:559px) and (min-width:600px){
+  .canal .moment .voice-tools{position:absolute;top:0;left:108%;width:max-content;flex-direction:column;gap:0}
+}

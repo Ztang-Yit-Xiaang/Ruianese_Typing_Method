@@ -1,0 +1,139 @@
+/* The film, the dissolve and the three typing steps share a single sticky stage. */
+.hero{position:relative;--film:1120svh;--dissolve:68svh;--lesson:144svh;--gutter:max(7vw,(100% - 1160px)/2)}
+.stage{position:relative;isolation:isolate;overflow:hidden;text-align:center;display:grid;grid-template-columns:100%}
+#homeward,#eight-tones,#ripples,#tanghe,#day,#journey{position:absolute;left:0;width:1px;pointer-events:none}
+#day{top:0;height:1px}
+#journey{top:100svh;height:1px}
+.intro{
+  grid-area:1/1;align-self:center;position:relative;display:grid;justify-items:start;
+  margin-inline:var(--gutter);padding:calc(var(--bar) + 20px) 0 110px;
+  pointer-events:none;color:var(--ink);
+}
+.intro button,.intro a{pointer-events:auto}
+.hero:not(.rolling) .intro[inert]{visibility:hidden}
+.intro button{text-shadow:inherit}
+.intro :focus-visible,.cue:focus-visible{outline-color:var(--accent)}
+.wordmark{display:flex;align-items:flex-start;gap:.13em;margin:0 0 0 -.055em;position:relative;font:700 clamp(80px,min(10vw,17svh),164px)/1 var(--song)}
+.wordmark button{position:relative;display:grid;justify-items:center;gap:.14em}
+.wordmark button span{line-height:1.08}
+.wordmark code{font:400 clamp(16px,1.55vw,23px)/1.2 var(--mono);letter-spacing:.08em;color:var(--mute)}
+.wordmark small{writing-mode:vertical-rl;font:700 .174em/1 var(--song);border:1.5px solid currentColor;border-radius:4px;letter-spacing:.09em;padding:.27em .15em .14em;margin:.78em 0 0 .15em}
+.wordmark button:is(:hover,[aria-pressed=true]) code{color:var(--accent)}
+.wordmark small,.wordmark button:is(:hover,:focus-visible,[aria-pressed=true]){color:var(--accent)}
+.teaching .wordmark :focus-visible{outline-color:var(--teal)}
+.invitation{text-align:left}
+.lede{margin:clamp(28px,5svh,50px) 0 0;font:500 clamp(18px,1.65vw,26px)/1.55 var(--sans);letter-spacing:.05em}
+.lang-en .lede{letter-spacing:-.03em}
+.cta,#start-demo{display:flex;align-items:center}
+.cta{gap:30px;margin-top:clamp(22px,4svh,42px)}
+.cta .btn{min-height:50px;padding-inline:25px;gap:18px;font-size:16px}
+#start-demo{font-size:16px;font-weight:500;gap:9px;min-height:46px}
+#start-demo svg{width:24px}
+#start-demo:hover,.cue:hover{text-decoration:underline}
+#practice-letter:hover{color:var(--accent)}
+.cue{display:none;font-size:13px;letter-spacing:.09em;line-height:1.5;text-decoration:none;color:white}
+.lesson{position:relative;padding:55px 0 48px;width:100%;display:grid;justify-items:center;gap:clamp(14px,2.6svh,30px)}
+.sequence{display:flex;align-items:center;justify-content:center;gap:clamp(7px,1vw,14px);font-size:clamp(22px,min(4vw,4.4svh),44px)}
+.sequence kbd{
+  position:relative;font:500 1.25em/1.4 var(--mono);padding:0;background:none;border:0;color:#b0b9b3;
+}
+.sequence kbd.pressed,.sequence kbd.typed{color:var(--ink)}
+.sequence kbd.pressed::after,.sequence kbd:last-of-type.typed::after{content:"";margin-left:4px;height:1.05em;width:2px;display:inline-block;vertical-align:-.13em;background:var(--accent);position:absolute;top:.26em}
+.sequence svg{width:1em;stroke:#75857e;margin-inline:.25em}
+.sequence strong{font:700 1.5em/1.15 var(--song);color:var(--accent)}
+.matches{display:flex;gap:3px;max-width:96%;padding:6px;border:1px solid var(--line);border-radius:17px;box-shadow:0 6px 22px #16345010;background:#fff}
+.matches:empty{display:none}
+.matches span{font:500 clamp(16px,1.7vw,22px)/1.3 var(--sans);padding:7px clamp(5px,1vw,15px);border-radius:11px}
+.matches small{margin-right:5px;font-size:12px;color:var(--mute)}
+.matches .selected{background:var(--accent);color:white}
+.matches .selected small{color:inherit}
+#instruction{margin:0;width:94%;text-wrap:balance;font-size:clamp(15px,1.55vw,20px);color:var(--ink2)}
+#instruction b{color:var(--ink)}
+.lesson-tools,.transport{display:flex;align-items:center}
+.lesson-tools{gap:24px;margin-top:1svh}
+.transport{padding:4px;background:#e9ebe4;gap:3px;border-radius:99px}
+.transport button{border-radius:50%;height:38px;width:38px;font-weight:600;color:var(--ink2);display:grid;place-items:center}
+.transport button:hover{background:var(--line)}
+.transport button[aria-current]{background:white;color:var(--accent);box-shadow:0 1px 6px #173b5622}
+.transport .play{display:none}
+.play svg{fill:currentColor;width:18px}
+.play:not(.playing) path:last-child,.play:not(.playing)>span:last-child,
+.play.playing path:first-child,.play.playing>span:nth-child(2){display:none}
+#practice-letter{color:var(--accent);font-weight:500;min-height:44px}
+@media(prefers-reduced-motion:no-preference) and (min-height:560px),
+      (prefers-reduced-motion:no-preference) and (min-height:350px) and (min-width:600px){
+  .rolling{height:calc(100dvh + var(--film) + var(--dissolve) + var(--lesson))}
+  .rolling #day{top:calc(var(--bar) + var(--film) * 5 / 56);height:var(--film)}
+  .rolling #tanghe{top:calc(var(--bar) + var(--film) * 10 / 56);height:1px}
+  .rolling #ripples{top:calc(var(--bar) + var(--film) * 28 / 56);height:1px}
+  .rolling #eight-tones{top:calc(var(--bar) + var(--film) * 35 / 56);height:1px}
+  .rolling #homeward{top:calc(var(--bar) + var(--film) * 51 / 56);height:1px}
+  .rolling #journey{top:calc(var(--bar) + var(--film) + var(--dissolve))}
+  .rolling .stage{position:sticky;top:0;height:100dvh;grid-template-rows:100%}
+  .rolling .intro{padding:0}
+  .rolling .lesson{position:absolute;inset:68% 0 auto;transform:translateY(-50%);padding:0}
+  .rolling .cue{position:absolute;display:flex;align-items:center;gap:10px;bottom:5%;left:var(--gutter);min-height:42px;color:var(--mute)}
+  .transport .play{display:grid}
+  .cue svg{animation:hint 1.8s ease-in-out 3}
+  @keyframes hint{50%{transform:translateY(5px)}}
+}
+@media(prefers-reduced-motion:no-preference){
+  .wordmark button,.wordmark code{transition:color .24s,opacity .28s}
+  .wordmark button span{transition:transform .35s;animation:ink .64s ease-out backwards}
+  .wordmark button:hover span{transform:translateY(-.035em)}
+  .wordmark button:nth-child(2) span{animation-delay:.09s}
+  .wordmark button:nth-child(3) span{animation-delay:.18s}
+  .sequence strong{animation:ink .42s ease-out}
+  @keyframes ink{from{opacity:0;transform:translateY(10px)}}
+  .sequence kbd{transition:color .18s}
+}
+
+@media(orientation:portrait),(max-width:740px){
+  .intro{margin:0;justify-items:center}
+  .invitation{text-align:center}
+  .wordmark{font-size:clamp(58px,min(19vw,13svh),134px);margin:0}
+  .wordmark code{font-size:clamp(14px,3.5vw,20px)}
+  .lede{margin-top:3.5svh;font-size:clamp(16px,4.3vw,22px)}
+  .cta{justify-content:center;gap:24px;margin-top:2.8svh}
+  .cta .btn,#start-demo{font-size:15px;min-height:44px}
+  .cta .btn{padding-inline:20px;gap:10px}
+  .lesson-tools{gap:14px;font-size:14px}
+  .transport button{width:34px;height:34px}
+  .sequence{font-size:clamp(21px,6.2vw,30px)}
+  .matches{gap:1px;padding:4px}
+  .matches span{font-size:17px;padding:7px 1.85vw}
+  .matches small{font-size:11px;margin-right:3px}
+}
+@media(max-width:370px){
+  .matches span{padding-inline:1.35vw}
+  .transport button{width:30px;height:32px}
+  .lesson-tools{gap:10px;font-size:13px}
+  .cta{gap:14px}
+  .cta .btn{padding-inline:15px}
+}
+@media(max-height:559px){
+  .intro{padding:calc(var(--bar) + 8px) 0 80px}
+  .wordmark{font-size:clamp(44px,13svh,70px)}
+  .wordmark code{font-size:13px}
+  .lede,.cta{margin-top:10px;font-size:16px}
+  .cta .btn,#start-demo{min-height:40px;font-size:14px}
+}
+@media(max-height:559px) and (min-width:600px){
+  .rolling .intro{padding:0;margin:0 var(--gutter);justify-items:start}
+  .rolling .lesson{inset:56% 1% auto 44%;width:auto;gap:10px}
+  .rolling .sequence{font-size:22px}
+  .rolling .matches span{font-size:16px;padding:5px .85vw}
+  .rolling .lesson-tools{font-size:14px;margin-top:0;gap:14px}
+  .rolling .transport button{width:32px;height:32px}
+}
+
+@media(orientation:portrait),(max-width:740px) and (min-height:560px){
+  .hero .intro{align-self:start;margin:0;padding:calc(var(--bar) + 6svh) 0 0}
+  .hero .cue{bottom:1.5%;gap:5px;letter-spacing:.02em;font-size:12px}
+}
+@media(max-height:559px) and (min-width:600px){
+  .hero .cue{bottom:2%}
+}
+@media(min-aspect-ratio:21/10){
+  .hero .intro,.hero .cue{--gutter:10%}
+}
