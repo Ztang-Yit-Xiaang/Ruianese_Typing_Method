@@ -199,9 +199,9 @@ const renderJourney = (() => {
     const position = clamp((y - begin) / length);
     run(position >= .99 ? 0 : position);
   };
-  for (const type of ["wheel","touchstart","keydown","pointerdown","resize"]) {
+  for (const type of ["wheel","touchstart","keydown","pointerdown"]) {
     window.addEventListener(type, event => {
-      if (playback && (type === "wheel" || type === "resize" || !event.composedPath().includes(play))) pause();
+      if (playback && (type === "wheel" || !event.composedPath().includes(play))) pause();
     }, {passive:true});
   }
   document.addEventListener("visibilitychange", pause);

@@ -1,4 +1,6 @@
 /* The film, the dissolve and the three typing steps share a single sticky stage. */
+/* Use the same stable viewport as the chapter distances. Mobile toolbar
+   animation must not resize the sticky grid or its canvas on every scroll. */
 .hero{position:relative;--film:1120svh;--dissolve:68svh;--lesson:144svh;--gutter:max(7vw,(100% - 1160px)/2)}
 .stage{position:relative;isolation:isolate;overflow:hidden;text-align:center;display:grid;grid-template-columns:100%}
 #homeward,#eight-tones,#ripples,#tanghe,#day,#journey{position:absolute;left:0;width:1px;pointer-events:none}
@@ -62,14 +64,14 @@
 #practice-letter{color:var(--accent);font-weight:500;min-height:44px}
 @media(prefers-reduced-motion:no-preference) and (min-height:560px),
       (prefers-reduced-motion:no-preference) and (min-height:350px) and (min-width:600px){
-  .rolling{height:calc(100dvh + var(--film) + var(--dissolve) + var(--lesson))}
+  .rolling{height:calc(100svh + var(--film) + var(--dissolve) + var(--lesson))}
   .rolling #day{top:calc(var(--bar) + var(--film) * 5 / 56);height:var(--film)}
   .rolling #tanghe{top:calc(var(--bar) + var(--film) * 10 / 56);height:1px}
   .rolling #ripples{top:calc(var(--bar) + var(--film) * 28 / 56);height:1px}
   .rolling #eight-tones{top:calc(var(--bar) + var(--film) * 35 / 56);height:1px}
   .rolling #homeward{top:calc(var(--bar) + var(--film) * 51 / 56);height:1px}
   .rolling #journey{top:calc(var(--bar) + var(--film) + var(--dissolve))}
-  .rolling .stage{position:sticky;top:0;height:100dvh;grid-template-rows:100%}
+  .rolling .stage{position:sticky;top:0;height:100svh;grid-template-rows:100%}
   .rolling .intro{padding:0}
   .rolling .lesson{position:absolute;inset:68% 0 auto;transform:translateY(-50%);padding:0}
   .rolling .cue{position:absolute;display:flex;align-items:center;gap:10px;bottom:5%;left:var(--gutter);min-height:42px;color:var(--mute)}
