@@ -1930,8 +1930,8 @@ use_preset_vocabulary: false
 暈船	zsiang7 ssyue5	30558
 暈車	zsiang7 co1	30810
 槳	ziae2	1105
-橋	jjyue5	5561
-橋間	jjyue5 goe1	30000
+橋	jjyu5	5561
+橋間	jjyu5 goe1	30000
 櫓	leu6	971
 汽車	qi3 co1	54425
 渡口	ddou7 kao2	30862
@@ -3360,7 +3360,7 @@ use_preset_vocabulary: false
 艄槳	soe1 ziae2	15000
 艙板	co1 boe2	15000
 艙背	co1 bai1	15000
-虹橋快船	hhong5 jjyue5 ka3 ssyue5	15000
+虹橋快船	hhong5 jjyu5 ka3 ssyue5	15000
 行船	hha5 ssyue5	15541
 路整	lou7 zeng2	15000
 路阻	lou7 zeu2	15000
@@ -3594,7 +3594,7 @@ use_preset_vocabulary: false
 心智功	seng1 zi3 gong1	15000
 心頭拳	seng1 ddeu5 jjyue5	15000
 救火會	jiao3 fu2 vai7	15000
-橋會	jjyue5 vai7	15000
+橋會	jjyu5 vai7	15000
 正頭	zeng1 ddeu5	15000
 水龍	sou2 luo5	15594
 水龍會	sou2 luo5 vai7	15000
@@ -4260,18 +4260,18 @@ use_preset_vocabulary: false
 敬老亭	jiang3 lae6 ddeng5	15000
 柑墩	ge1 de1	15000
 桐油灰	ddong5 zsiao5 fai1	15000
-棧橋	zzoe7 jjyue5	15597
+棧橋	zzoe7 jjyu5	15597
 棱甌	lang5 ao1	15000
-橋基	jjyue5 ji1	15000
-橋屋	jjyue5 u4	15000
-橋底	jjyue5 dei2	15516
+橋基	jjyu5 ji1	15000
+橋屋	jjyu5 u4	15000
+橋底	jjyu5 dei2	15516
 機磚	ji1 zyue1	15000
 橫瀆	va5 ddeu8	15000
 檐頭水	zsia6 ddeu5 sou2	15000
 殼子板	ko4 zi2 boe2	20000
 水脈	sou2 ma8	15021
 永嘉場	zsiong6 go1 jjiae6	15000
-汽車橋	qi3 co1 jjyue5	15000
+汽車橋	qi3 co1 jjyu5	15000
 沙地	so1 ddei7	15752
 河埭	vu5 ddeh7	15000
 河泥	vu5 nji5	15425
@@ -4285,7 +4285,7 @@ use_preset_vocabulary: false
 洋漆	zsiae5 ca4	15000
 洋蜜	zsiae5 mie8	15000
 洋蠟	zsiae5 loe8	15321
-洞橋	ddong7 jjyue5	15000
+洞橋	ddong7 jjyu5	15000
 流皮	leu5 bbei5	15000
 海口	heh2 kao2	16999
 海塘	heh2 ddo5	15501
@@ -4335,8 +4335,8 @@ use_preset_vocabulary: false
 白鐵皮	bba8 tie4 bbei5	15423
 石子沙	ssei8 zi2 so1	15000
 石板	ssei8 boe2	15935
-石板橋	ssei8 boe2 jjyue5	15000
-石橋	ssei8 jjyue5	15865
+石板橋	ssei8 boe2 jjyu5	15000
+石橋	ssei8 jjyu5	15865
 石灰鈣	ssei8 fai1 ke4	15000
 破園	pyu3 zsyue5	15000
 破田	pyu3 ddie5	15000
@@ -10345,7 +10345,7 @@ use_preset_vocabulary: false
 分歳燭	fang1 sii zyo4	10000
 分歳酒	fang1 sii zeu2	10000
 場鿍	jjiae6 guo	10000
-板橋我	boe2 jjyue5 ng6	10000
+板橋我	boe2 jjyu5 ng6	10000
 煝火泥	mai fu2 nji5	10000
 田齾	ddie5 nga	10000
 立鿍	lei8 guo	10000
@@ -10924,7 +10924,7 @@ use_preset_vocabulary: false
 山嘴頭兒	soe1 zou2 ddeu5 ng5	7500
 山頭呑窟	soe1 ddeu5 ae kyue4	7500
 巷口頭兒	hho7 kao2 ddeu5 ng5	7500
-板橋兒	boe2 jjyue5 ng5	7500
+板橋兒	boe2 jjyu5 ng5	7500
 河灰兒	vu5 fai1 ng5	7500
 流拕	leu5 dda	7500
 溪灘	qi1 ta	7500

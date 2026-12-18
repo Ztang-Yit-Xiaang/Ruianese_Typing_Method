@@ -38,9 +38,15 @@ const riverVoice = (() => {
     }
   }
   for(const tone of riverTones){
-    try{local[tone.reading]=localStorage.getItem(key(tone));}catch{}
+    try{
+      local[tone.reading]=localStorage.getItem(key(tone));
+      // Preserve takes saved before 橋 was corrected to jjyu5.
+      if(tone.glyph==="橋" && !local[tone.reading]){
+        local[tone.reading]=localStorage.getItem("ruian.take.jjia5");
+      }
+    }catch{}
   }
-  fetch("scenes/voices.json").then(r=>r.json()).then(data=>{
+  fetch("scenes/voices.json?v=jjyu5").then(r=>r.json()).then(data=>{
     for(const tone of riverTones){
       const value=data[tone.reading];
       if(typeof value==="string" && value.startsWith("data:audio/wav;base64,")) shared[tone.reading]=value;
@@ -200,7 +206,10 @@ const riverVoice = (() => {
   $("remove-take").onclick=()=>{
     // Keep the removed clip as an unsaved take until another word is selected.
     const removed=local[current.reading];
-    stop();localStorage.removeItem(key(current));delete local[current.reading];
+    stop();
+    localStorage.removeItem(key(current));
+    if(current.glyph==="橋")localStorage.removeItem("ruian.take.jjia5");
+    delete local[current.reading];
     draft=removed;update();
     notice.textContent=tr("已移除。按「儲存」可復原。","Removed. Press Save to restore.");
   };
