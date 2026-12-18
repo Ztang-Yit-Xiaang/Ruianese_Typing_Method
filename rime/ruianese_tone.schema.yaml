@@ -15,7 +15,7 @@ schema:
   author:
     - Ruianese Typing Method contributors
   description: |
-    瑞安話拼音（帶數字聲調）。例：zeng1 正、zeng3 政、tie1 天。
+    瑞安話拼音（帶數字聲調）。例：zeng1 正、zeng3 政、ti1 天、jjyu5 橋。
     聲調可省略。選字：空格、方向鍵或 Shift+數字。
   dependencies:
     - luna_pinyin
