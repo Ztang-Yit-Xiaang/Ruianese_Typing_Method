@@ -3,12 +3,12 @@
 const {renderDay, pauseDay} = (() => {
   const canvas = $("day-film"), ctx = canvas.getContext("2d", {alpha:false});
   const compact = matchMedia("(pointer: coarse), (max-width: 740px)").matches;
-  const draw = createEstuary((width,height) => {
+  function makeCanvas(width,height) {
     const sheet = document.createElement("canvas");
     sheet.width = width;
     sheet.height = height;
     return sheet;
-  }, Path2D, compact);
+  }
   const screen = canvas.parentElement, info = screen.querySelector(".day-info");
   const controls = screen.querySelector(".day-controls"), toggle = $("day-toggle");
   const moments = [...info.querySelectorAll(".moment")], takes = [...controls.querySelectorAll(".take")];
@@ -17,6 +17,55 @@ const {renderDay, pauseDay} = (() => {
   let position = 0, seconds = 0, prev = 0, frame = 0, visible = true, moving = false;
   const strip=$("tone-strip"), examples=[...strip.querySelectorAll("button")];
   let selected=-1, voiceProgress=null, inTones=false;
+  const sound=$("river-sound"), recorder=$("recorder");
+  let enabled=null, cue=null, pending=0, spoken=null;
+  function clearCue(){
+    clearTimeout(pending);
+    pending=0;
+    if(spoken)riverVoice.stop();
+    cue=spoken=voiceProgress=null;
+  }
+  function pronounce(tone,trace){
+    spoken=tone;
+    riverVoice.play(tone,p=>{
+      if(trace){voiceProgress=p;refresh();}
+    });
+  }
+  function cueAt(time){
+    if(time>=3.45 && time<6.55)return riverVoice.boat;
+    if(time>=8.45 && time<11.8)return riverTones[4];
+    if(time>=23.5 && time<28.65)return riverTones[0];
+    if(time>=29.75 && time<49.6)return riverToneAt(time).tone;
+    return null;
+  }
+  function syncSound(){
+    const time=drawn*duration;
+    const active=visible && !document.hidden && !player.open && !recorder.open && linked && phase===0;
+    const tone=active ? cueAt(time) : null;
+    riverVoice.water(enabled && active && time<55 ? (time>=29 && time<50 ? .48 : .85) : 0,seconds);
+    if(tone===cue || (!enabled && !cue))return;
+    clearCue();
+    if(!enabled || !tone)return;
+    cue=tone;
+    // Let a flick pass intermediate words. Only the glyph still on screen
+    // may speak once the recording is ready, even on a slow connection.
+    const timer=setTimeout(async()=>{
+      await riverVoice.ready;
+      if(pending===timer && cue===tone && riverVoice.has(tone))pronounce(tone,time>=29);
+    },85);
+    pending=timer;
+  }
+  function setSound(on){
+    enabled=on;
+    sound.setAttribute("aria-pressed",on);
+    riverVoice.update();
+    if(!on)clearCue();
+    else riverVoice.unlock().catch(()=>setSound(false));
+    syncSound();
+    refresh();
+  }
+  sound.onclick=()=>setSound(!enabled);
+  new MutationObserver(syncSound).observe(recorder,{attributes:true,attributeFilter:["open"]});
   function showTone(time) {
     const {tone,index}=riverToneAt(time);
     const inPassage=time>=30 && time<49.6;
@@ -40,7 +89,9 @@ const {renderDay, pauseDay} = (() => {
       speed=0;
       go(position);
       showTone(position*duration);
-      riverVoice.play(tone,p=>{voiceProgress=p;refresh();});
+      clearCue();
+      cue=tone;
+      pronounce(tone,true);
     };
   });
   $("replay-tone").onclick=()=>examples[selected]?.click();
@@ -52,10 +103,38 @@ const {renderDay, pauseDay} = (() => {
   // dimensions here and commit them only in the frame that repaints the scene.
   let width=0, height=0, dirty=true;
   let phase=0, linked=null, lastOverlay=-1, lastPhase=-1;
+  let worker, draw, busy=false;
+  function fallback() {
+    worker?.terminate();
+    worker=null;
+    busy=false;
+    dirty=true;
+    refresh();
+  }
+  function sizeCanvas(){
+    if(canvas.width!==width)canvas.width=width;
+    if(canvas.height!==height)canvas.height=height;
+  }
+  if(compact && window.Worker && window.OffscreenCanvas && OffscreenCanvas.prototype.transferToImageBitmap){
+    try {
+      worker=new Worker("scenes/river-worker.js?v=oars");
+      worker.onerror=fallback;
+      worker.onmessageerror=fallback;
+      worker.onmessage=({data:bitmap})=>{
+        busy=false;
+        if(bitmap.width===width && bitmap.height===height && phase<2/3){
+          sizeCanvas();
+          ctx.drawImage(bitmap,0,0);
+        }
+        bitmap.close();
+        if(dirty || moving || phase!==lastPhase || position!==lastOverlay)refresh();
+      };
+    } catch { fallback(); }
+  }
   function resizeFilm() {
     const w=screen.clientWidth, h=screen.clientHeight;
     if(!w || !h) return;
-    const scale=compact ? Math.min(devicePixelRatio,1.5,Math.sqrt(1100000/(w*h)))
+    const scale=compact ? Math.min(devicePixelRatio,1.25,Math.sqrt(800000/(w*h)))
                         : Math.min(devicePixelRatio,2,2200/Math.max(w,h));
     const nextW=Math.round(w*scale), nextH=Math.round(h*scale);
     const space=1-(intro.offsetTop+intro.offsetHeight)/h;
@@ -78,6 +157,9 @@ const {renderDay, pauseDay} = (() => {
     frame = 0;
     if (!visible || document.hidden || player.open) {prev=0;return;}
     if (!width || !height) return;
+    // One outstanding frame at most. While it is being painted scroll events
+    // only update the target, so an old queue cannot trail a fast swipe.
+    if(busy)return;
     const trackingVoice=voiceProgress!==null && voiceProgress<1;
     if (dirty || trackingVoice || !prev || now-prev >= 1000/32 || position !== drawn || !moving) {
       const dt = prev ? Math.min(.08,(now-prev)/1000) : 0;
@@ -105,10 +187,17 @@ const {renderDay, pauseDay} = (() => {
         lastOverlay=drawn;
         lastPhase=phase;
       }
+      syncSound();
       if (phase<2/3) {
-        if(canvas.width!==width)canvas.width=width;
-        if(canvas.height!==height)canvas.height=height;
-        draw(ctx,drawn,seconds,x,y,width,height,openingSpace,voiceProgress);
+        const args=[drawn,seconds,x,y,width,height,openingSpace,voiceProgress];
+        if(worker){
+          busy=true;
+          worker.postMessage(args);
+        }else{
+          draw??=createEstuary(makeCanvas,Path2D,compact);
+          sizeCanvas();
+          draw(ctx,...args);
+        }
       }
       dirty=false;
     }
@@ -124,15 +213,12 @@ const {renderDay, pauseDay} = (() => {
     toggle.classList.remove("playing");
   }
   function go(p) {
-    if(voiceProgress!==null){
-      riverVoice.stop();
-      voiceProgress=null;
-    }
     const {start,film} = measureJourney();
     window.scrollTo({top:start + p*film,behavior:"instant"});
     expected = scrollY;
   }
   function play() {
+    if(enabled===null)setSound(true);
     const from = position >= .995 ? 4.4/duration : position;
     const began = performance.now();
     expected = scrollY;
@@ -148,13 +234,13 @@ const {renderDay, pauseDay} = (() => {
   }
   function watch() {
     pauseDay();
-    riverVoice.stop();
     player.showModal();
+    syncSound();
     video.currentTime = 0;
     video.play().catch(()=>{}); // Native playback controls remain available.
   }
   $("close-ink").onclick = () => player.close();
-  player.addEventListener("close", () => { video.pause(); refresh(); });
+  player.addEventListener("close", () => { video.pause(); syncSound(); refresh(); });
   $("day-expand").onclick = watch;
   toggle.onclick = () => playback ? pauseDay() : play();
   takes.forEach((take,i) => {
@@ -185,26 +271,25 @@ const {renderDay, pauseDay} = (() => {
   });
   for (const type of ["wheel","touchstart","pointerdown","keydown","hashchange"]) {
     window.addEventListener(type,event=>{
-      if (playback && (!event.composedPath().includes(toggle) || type==="wheel")) pauseDay();
+      if (playback && !event.composedPath().includes(sound) && (!event.composedPath().includes(toggle) || type==="wheel")) pauseDay();
     },{passive:true});
   }
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(([entry])=>{
       visible = entry.isIntersecting;
+      syncSound();
       if (visible) refresh();
       else pauseDay();
     }).observe(screen);
   }
   document.addEventListener("visibilitychange",()=>{
+    syncSound();
     if (document.hidden) pauseDay();
     else refresh();
   });
 
+  window.addEventListener("pagehide",()=>{clearCue();riverVoice.water(0);});
   function renderDay(p,nextPhase,mx,my,nextLinked) {
-    if(voiceProgress!==null && Math.abs(scrollY-expected)>1){
-      riverVoice.stop();
-      voiceProgress=null;
-    }
     if(linked!==nextLinked)dirty=true;
     linked=nextLinked;
     phase=nextPhase;
@@ -223,6 +308,7 @@ const {renderDay, pauseDay} = (() => {
     const passage = ramp((time-10.5)/1.55)*(1-ramp((time-22)/1.8));
     const wordsVisible=1-ramp((time-49.6)/1.2);
     const caption = wordsVisible*show*ramp(cut/1.25)*(1-passage)*(time<8?1-ramp((time-5.42)/1.34):1);
+    screen.classList.toggle("opening",time<2.9);
     screen.classList.toggle("canal",p>=starts[1]);
     screen.classList.toggle("tone-ending",p>=starts[3]);
     nav.classList.toggle("immersed",linked && time>7.8 && phase<.22);

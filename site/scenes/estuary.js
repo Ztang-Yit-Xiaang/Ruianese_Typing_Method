@@ -293,6 +293,7 @@ function createEstuary(makeCanvas, Path, compact=false) {
 
   // Project both ends of a vaulted passage. The soffit remains overhead
   // after the near face passes the eye, until the far opening clears it.
+  let bridgeFace;
   function arch(eye,f,limit,reflection) {
     const z=portal-eye, far=exit-eye;
     if(far<=0) return;
@@ -301,15 +302,18 @@ function createEstuary(makeCanvas, Path, compact=false) {
     if(back>maxScale) return;
     const radius=.665, level=.41;
     const point=(a,d,r=radius)=>[d*r*sin(a),d*(level-r*cos(a))];
-    const rim=(d,r=radius)=>Array.from({length:81},(_,i)=>point((i/80-.5)*PI,d,r));
+    const steps=compact ? 44 : 80;
+    const rim=(d,r=radius)=>Array.from({length:steps+1},(_,i)=>point((i/steps-.5)*PI,d,r));
     const cover=Math.min(front,maxScale);
     const inside=c.createLinearGradient(0,-.25*cover,0,.4*cover);
     inside.addColorStop(0,"#132f30"); inside.addColorStop(1,"#668581");
     polygon([...rim(back),...rim(cover).reverse()],inside,pine,1);
+    c.beginPath();
     for(let j=-10;j<=10;j++) {
       const a=j*PI/20;
-      line(...point(a,back),...point(a,cover),"#afc1b55c",.9);
+      c.moveTo(...point(a,back));c.lineTo(...point(a,cover));
     }
+    c.strokeStyle="#afc1b55c";c.lineWidth=.9;c.stroke();
     for(let j=1;j<7;j++){
       const s=f/(far-(exit-portal)*j/7);
       if(s<back || s>cover) continue;
@@ -318,33 +322,19 @@ function createEstuary(makeCanvas, Path, compact=false) {
     }
     if(front>maxScale)return;
     group(0,0,front);
-    const slope=x=>-.455+.49*x*x;
-    const deck=Array.from({length:65},(_,i)=>{const x=(i-32)/30;return [x,slope(x)]});
-    const wall=[...deck,[1.067,level],...rim(1).reverse(),[-1.067,level]];
-    polygon(wall,"#e1e6da",ink,.004);
-    c.save(); c.clip();
-    c.beginPath();
-    for(let j=-8;j<8;j++){
-      const y=j*.055;
-      c.moveTo(-1.1,y);c.lineTo(1.1,y);
-      for(let x=-1.1+(j%2)*.076;x<1.1;x+=.152){c.moveTo(x,y);c.lineTo(x,y+.055)}
-    }
-    c.strokeStyle=slate;c.lineWidth=.0012;c.stroke();
-    c.restore();
-    polygon([...rim(1,.752),...rim(1).reverse()],paper,pine,.004);
-    for(let j=-18;j<=18;j++){
-      const a=j*PI/36;
-      line(...point(a,1),...point(a,1,.752),pine,.002);
-    }
-    for(let j=-12;j<=12;j++){
-      const x=j/12,y=slope(x);
-      line(x,y,x,y-.086,ink,.013);
-      oval(x,y-.087,.01,.012,pine);
-    }
-    for(const [h,w] of [[0,.019],[-.069,.008],[.031,.004]]){
-      c.beginPath(); for(const [x,y] of deck)c.lineTo(x,y+h);
-      c.strokeStyle=ink;c.lineWidth=w;c.stroke();
-    }
+    // Only the vault changes shape. On phones the masonry, parapet and
+    // their reflection share one transparent elevation at a fixed scale.
+    if(compact){
+      if(!bridgeFace){
+        const target=c;
+        bridgeFace=makeCanvas(1540,700);
+        c=bridgeFace.getContext("2d");
+        c.setTransform(700,0,0,700,770,400);
+        masonry();
+        c=target;
+      }
+      c.drawImage(bridgeFace,-1.1,-400/700,2.2,1);
+    }else masonry();
     if(!reflection) {
       c.scale(.001,.001);
       c.fillStyle=ink;c.fillRect(-83,-444,166,64);
@@ -352,13 +342,44 @@ function createEstuary(makeCanvas, Path, compact=false) {
       c.fillText("塘 河",0,-395);
     }
     c.restore();
+
+    function masonry(){
+      const slope=x=>-.455+.49*x*x;
+      const deck=Array.from({length:65},(_,i)=>{const x=(i-32)/30;return [x,slope(x)]});
+      const wall=[...deck,[1.067,level],...rim(1).reverse(),[-1.067,level]];
+      polygon(wall,"#e1e6da",ink,.004);
+      c.save(); c.clip();
+      c.beginPath();
+      for(let j=-8;j<8;j++){
+        const y=j*.055;
+        c.moveTo(-1.1,y);c.lineTo(1.1,y);
+        for(let x=-1.1+(j%2)*.076;x<1.1;x+=.152){c.moveTo(x,y);c.lineTo(x,y+.055)}
+      }
+      c.strokeStyle=slate;c.lineWidth=.0012;c.stroke();
+      c.restore();
+      polygon([...rim(1,.752),...rim(1).reverse()],paper,pine,.004);
+      for(let j=-18;j<=18;j++){
+        const a=j*PI/36;
+        line(...point(a,1),...point(a,1,.752),pine,.002);
+      }
+      for(let j=-12;j<=12;j++){
+        const x=j/12,y=slope(x);
+        line(x,y,x,y-.086,ink,.013);
+        oval(x,y-.087,.01,.012,pine);
+      }
+      for(const [h,w] of [[0,.019],[-.069,.008],[.031,.004]]){
+        c.beginPath(); for(const [x,y] of deck)c.lineTo(x,y+h);
+        c.strokeStyle=ink;c.lineWidth=w;c.stroke();
+      }
+    }
   }
   // Ripples vary in length and spacing with depth; they never re-seed between frames.
   const waves=Array.from({length:390},()=>[245+random()*1040,523+random()*291,4+random()**3*124,random()*tau]);
-  function water(t,p,light,enter,eye) {
+  function water(t,p,light,enter,eye,viewWidth) {
     for(let i=0;i<waves.length;i+=compact ? 2 : 1) {
       const [x,y,w,a]=waves[i];
       const phase=a+t*(.8+y*.001), u=x+10*sin(phase)+p*18;
+      if(compact && enter===1 && Math.abs(u-776)>viewWidth/2+25+w*1.1)continue;
       const depth=(y-523)/291;
       const v=y+1.5*sin(phase*.6)+enter*(400*((depth+eye*.07)%1)-291*depth);
       if(enter && v-496<Math.abs(u-776)*.41*enter)continue;
@@ -495,18 +516,24 @@ function createEstuary(makeCanvas, Path, compact=false) {
 
   // Cache the detailed architecture between scroll events. Reflections are
   // sampled in horizontal bands, so they continue to ripple while we pause.
-  let banks, lastKey;
+  let banks, lastKey, bankEye;
   function town(eye,f,w,t,dusk) {
-    const width=Math.ceil(w*1.22), limit=width/2, key=[eye,f,width,dusk].join("/");
-    if(lastKey!==key){
+    const width=Math.ceil(w*1.22), limit=width/2, key=[f,width,dusk].join("/");
+    const top=compact ? Math.min(480,Math.ceil(1.45*limit)) : 480;
+    const height=compact ? top+Math.min(420,Math.ceil(.53*limit)) : 900;
+    // Reuse the quay until the nearest visible facade has moved half a
+    // pixel. Keep projecting the vault on every frame as the lens enters.
+    const threshold=compact ? .5*f/(limit*limit) : 0;
+    if(lastKey!==key || Math.abs(eye-bankEye)>threshold){
+      bankEye=eye;
       lastKey=key;
       const target=c, scale=Math.min(compact ? 1 : 1.24,2200/width);
       const pixels=Math.ceil(width*scale);
-      if(!banks || banks.width!==pixels) banks=makeCanvas(pixels,Math.ceil(900*scale));
+      if(!banks || banks.width!==pixels) banks=makeCanvas(pixels,Math.ceil(height*scale));
       c=banks.getContext("2d");
       c.setTransform(1,0,0,1,0,0);
       c.clearRect(0,0,banks.width,banks.height);
-      c.scale(scale,scale);c.translate(limit,480);
+      c.scale(scale,scale);c.translate(limit,top);
       for(const street of streets) quay(street,eye,f,limit,dusk,0);
       c=target;
     }
@@ -514,22 +541,29 @@ function createEstuary(makeCanvas, Path, compact=false) {
       group(0,0,1,.154);
       c.beginPath();c.moveTo(0,0);c.lineTo(side*limit,.41*limit);c.lineTo(side*limit,480);c.lineTo(0,480);c.clip();
       c.transform(1,side*.82,0,-1,0,0);
-      c.drawImage(banks,-limit+2*sin(t*1.6),-480,width,900);
+      const offset=2*sin(t*1.6);
+      if(compact){
+        const start=side<0 ? 0 : limit;
+        c.drawImage(banks,start,0,limit,height,start-limit+offset,-top,limit,height);
+      }else c.drawImage(banks,-limit+offset,-top,width,height);
       c.restore();
+      if(compact)c.beginPath();
       for(let i=0;i<(compact ? 56 : 140);i++){
         const x=(i*113%997)/997*limit,y=x*.41+7+(i*29)%131;
         const u=side*x+5*sin(t+i),r=7+11*(1+cos(i+t));
-        line(u-r,y,u+r,y,i%3?"#f9f8f2ad":"#31595530",1.85);
+        if(compact){c.moveTo(u-r,y);c.lineTo(u+r,y);}
+        else line(u-r,y,u+r,y,i%3?"#f9f8f2ad":"#31595530",1.85);
       }
+      if(compact){c.strokeStyle="#f9f8f29c";c.lineWidth=1.85;c.stroke();}
     }
     const z=portal-eye;
-    if(z>.15) {
+    if(z>.15 && (!compact || .41*f/z<480)) {
       group(0,.82*f/z,1,.19);
       c.scale(1,-1);
       arch(eye,f,limit,true);
       c.restore();
     }
-    c.drawImage(banks,-limit,-480,width,900);
+    c.drawImage(banks,-limit,-top,width,height);
     arch(eye,f,limit,false);
   }
 
@@ -665,6 +699,15 @@ function createEstuary(makeCanvas, Path, compact=false) {
     c.restore();
   }
 
+  // The tunnel shadow only changes opacity. Reuse its soft edges rather
+  // than evaluating the large radial gradient for every pixel on phones.
+  let tunnelShade;
+  function shadeTunnel(width){
+    const shade=c.createRadialGradient(0,0,35,0,0,480);
+    shade.addColorStop(0,"#15373400");shade.addColorStop(1,"#142e2dcc");
+    c.fillStyle=shade;c.fillRect(-width,-600,2*width,1200);
+  }
+
   return function draw(ctx,progress,t,mx=0,my=0,width=1200,height=800,openingSpace=1,reading=null) {
     const time=progress*createEstuary.duration;
     const p=createEstuary.camera(time);
@@ -719,7 +762,7 @@ function createEstuary(makeCanvas, Path, compact=false) {
         c.restore();
       }
       group(-776,-450-46*enter);
-      water(t,p,light+776,enter,eye);
+      water(t,p,light+776,enter,eye,w);
       c.restore();
 
     }
@@ -768,9 +811,18 @@ function createEstuary(makeCanvas, Path, compact=false) {
       c.globalAlpha=1;
     }
     if(shadow>0) {
-      const shade=c.createRadialGradient(0,0,35,0,0,480);
-      shade.addColorStop(0,"#15373400");shade.addColorStop(1,"#142e2dcc");
-      c.globalAlpha=shadow;c.fillStyle=shade;c.fillRect(-w,-600,2*w,1200);
+      c.globalAlpha=shadow;
+      if(compact && w<=2000){
+        if(!tunnelShade){
+          const target=c;
+          tunnelShade=makeCanvas(440,240);
+          c=tunnelShade.getContext("2d");
+          c.setTransform(.2,0,0,.2,220,120);
+          shadeTunnel(1100);
+          c=target;
+        }
+        c.drawImage(tunnelShade,-1100,-600,2200,1200);
+      }else shadeTunnel(w);
     }
     c.restore();
   };
