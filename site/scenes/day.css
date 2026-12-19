@@ -23,7 +23,19 @@
 #ink-player{width:min(96vw,1240px);padding:0 18px 14px;border:0;background:var(--paper);color:var(--ink);border-radius:14px}
 #ink-player::backdrop{background:#102522ad;backdrop-filter:blur(8px)}
 #ink-player video{width:100%;max-height:74svh;display:block;aspect-ratio:16/9;margin-bottom:8px}
-#ink-player a{font-size:14px}
+.ink-actions,#sound-retry{display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px;font-size:14px}
+.ink-actions a,.ink-actions button,#sound-retry>*{display:flex;align-items:center;min-height:44px}
+#ink-track{width:100%;display:block}
+#ink-audio,#sound-track{color:var(--teal);text-decoration:underline;text-underline-offset:4px}
+.ink-actions a[download]{margin-left:auto}
+#ink-resume,#sound-again{color:var(--accent);font-weight:600}
+#sound-retry{
+  position:absolute;z-index:4;top:calc(var(--bar) + 62px);right:4%;
+  background:var(--paper);padding:4px 16px;border:1px solid var(--line);border-radius:14px
+}
+.teaching #sound-retry,.hero:not(.rolling) #sound-retry{display:none}
+.opening #sound-retry{top:auto;bottom:calc(2% + 56px)}
+@media(max-height:520px){#ink-player video{max-height:58svh}}
 
 /* Keep the river in the centre of the viewport and let the controls float
    over the foreground water, clear of the boat and bridge opening. */
@@ -136,13 +148,17 @@ nav.immersed::after{content:"";position:absolute;inset:100% 0 auto;height:8px}
 }
 .rolling:not(.teaching) #river-sound{display:flex}
 #river-sound[aria-pressed=true]{color:var(--accent);border-color:#ab372752}
+#river-sound[aria-pressed=false] .sound-on,
+#river-sound[aria-pressed=true] .sound-off,
 #river-sound[aria-pressed=false] path:last-child,
 #river-sound[aria-pressed=true] path:nth-child(2){display:none}
 .canal #river-sound{top:max(10px,env(safe-area-inset-top))}
 @media(max-width:740px),(max-height:559px){
   .opening #river-sound{top:auto;bottom:max(1.5%,env(safe-area-inset-bottom))}
+  .opening #river-sound[aria-pressed=false]{background:var(--ink);color:var(--paper)}
+  .day-screen:not(.opening) #sound-retry{top:auto;bottom:16%;right:50%;transform:translateX(50%);width:max-content}
   .day-screen:not(.opening) #river-sound{width:42px;padding:0}
-  .day-screen:not(.opening) #river-sound span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .day-screen:not(.opening) #river-sound>span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 }
 #take-words{grid-template-columns:repeat(9,minmax(0,1fr))}
 #take-words button:last-child{border-style:dashed}

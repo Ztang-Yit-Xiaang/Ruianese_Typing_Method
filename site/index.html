@@ -11,7 +11,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23b43b2c'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='white' font-family='sans-serif'%3E瑞%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="scenes/site.css?v=river-voice">
 <link rel="stylesheet" href="scenes/journey.css?v=steady-river">
-<link rel="stylesheet" href="scenes/day.css?v=oars">
+<link rel="stylesheet" href="scenes/day.css?v=phone-sound">
 </head>
 <body>
 
@@ -50,8 +50,13 @@
           <path d="m16 10 5 5m0-5-5 5"/>
           <path d="M16 9q3 3 0 6m3-9q6 6 0 12"/>
         </svg>
-        <span class="zh">原聲與水聲</span><span class="en">Voice &amp; water</span>
+        <span class="sound-off"><span class="zh">開啟原聲</span><span class="en">Sound on</span></span>
+        <span class="sound-on"><span class="zh">關閉聲音</span><span class="en">Mute</span></span>
       </button>
+      <div id="sound-retry" role="status" hidden>
+        <button id="sound-again"><span class="zh">點此重試播放</span><span class="en">Retry sound</span></button>
+        <button id="sound-track" aria-haspopup="dialog"><span class="zh">單獨聽原聲</span><span class="en">Audio only</span></button>
+      </div>
       <div class="day-info" inert>
         <div class="moment" data-time="0">
           <p><span class="zh">清晨 · 飛雲江</span><span class="en">Dawn · Feiyun River</span></p>
@@ -166,8 +171,13 @@
     <b id="ink-title"><span class="zh">瑞安映像</span><span class="en">A day in Rui’an</span></b>
     <button id="close-ink"><span class="zh">關閉</span><span class="en">Close</span> ×</button>
   </div>
-  <video src="scenes/ruian-ink.mp4?v=boat-yu5" preload="none" playsinline controls></video>
-  <a href="scenes/ruian-ink.mp4?v=boat-yu5" download><span class="zh">下載短片</span><span class="en">Download film</span> ↓</a>
+  <video src="scenes/ruian-ink.mp4?v=phone-sound" preload="none" playsinline webkit-playsinline controls></video>
+  <audio id="ink-track" controls preload="none" src="scenes/ruian-ink.mp3" aria-label="瑞安映像 · Soundtrack" hidden></audio>
+  <div class="ink-actions">
+    <button id="ink-resume" hidden><span class="zh">點此有聲播放</span><span class="en">Play with sound</span></button>
+    <button id="ink-audio" aria-controls="ink-track"><span class="zh">單獨聽原聲</span><span class="en">Audio only</span></button>
+    <a href="scenes/ruian-ink.mp4?v=phone-sound" download><span class="zh">下載短片</span><span class="en">Download film</span> ↓</a>
+  </div>
 </dialog>
 
 <dialog id="film" aria-labelledby="film-title">
@@ -334,9 +344,9 @@
 
   <details>
     <summary><span class="zh">瑞安影像與攝影來源</span><span class="en">Short film and photo credits</span></summary>
-    <p class="sub" id="day-note"><span class="zh">從飛雲江到溫瑞塘河，以線稿描繪沿河廊街、石階埠頭與兩岸燈火。小船過橋後，水紋依次描出瑞安話的八個聲調。</span><span class="en">An ink animation inspired by the Feiyun River and the waterside arcades and landings of the Wenruitang River. Beyond the bridge, ripples trace all eight tones of Ruianese.</span> <a href="scenes/ruian-ink.mp4?v=boat-yu5" download><span class="zh">下載《瑞安映像》</span><span class="en">Download A day in Rui’an</span> ↓</a> · MP4 · 56 s</p>
+    <p class="sub" id="day-note"><span class="zh">從飛雲江到溫瑞塘河，以線稿描繪沿河廊街、石階埠頭與兩岸燈火。小船過橋後，水紋依次描出瑞安話的八個聲調。</span><span class="en">An ink animation inspired by the Feiyun River and the waterside arcades and landings of the Wenruitang River. Beyond the bridge, ripples trace all eight tones of Ruianese.</span> <a href="scenes/ruian-ink.mp4?v=phone-sound" download><span class="zh">下載《瑞安映像》</span><span class="en">Download A day in Rui’an</span> ↓</a> · MP4 · 56 s</p>
     <p class="sub"><span class="zh">水街場景參考</span><span class="en">Waterfront inspiration</span> · <a href="https://news.66wz.com/system/2021/05/31/105371192.shtml"><span class="zh">溫州網《塘河廊街美人靠》</span><span class="en">Wenzhou News on Tanghe’s covered streets</span></a></p>
-    <button class="watch" aria-haspopup="dialog"><span class="zh">播放《三個字，走過瑞安》</span><span class="en">Watch Rui'an in Three Words</span> ▷</button>
+    <button class="watch" aria-haspopup="dialog"><span class="zh">播放《三個字，走過瑞安》（無聲）</span><span class="en">Watch Rui'an in Three Words (silent)</span> ▷</button>
   <ul class="refs credits">
     <li><a href="https://commons.wikimedia.org/wiki/File:桐溪湖心岛一角,_2008-04-05.jpg"><span class="zh">桐溪湖心島</span><span class="en">Tongxi Lake</span></a> · 江上清风1961 (2008) · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a></li>
     <li><a href="https://commons.wikimedia.org/wiki/File:Feiyundu_20230628_145825.jpg"><span class="zh">飛雲江渡口</span><span class="en">Feiyun River</span></a> · CatOnMars (2023) · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
@@ -650,10 +660,10 @@ document.querySelectorAll(".tone svg").forEach(svg => {
   });
 });
 </script>
-<script src="scenes/voices.js?v=boat-yu5"></script>
+<script src="scenes/voices.js?v=phone-sound"></script>
 <script src="scenes/controls.js?v=river-voice"></script>
 <script src="scenes/estuary.js?v=oars"></script>
-<script src="scenes/day.js?v=oars"></script>
+<script src="scenes/day.js?v=phone-sound"></script>
 <script src="scenes/journey.js?v=steady-river"></script>
 </body>
 </html>

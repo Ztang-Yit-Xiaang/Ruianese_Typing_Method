@@ -61,8 +61,8 @@ def water():
 
 def score(loop):
     t = np.arange(RATE * 56) / RATE
-    bed = np.resize(loop, len(t))
-    bed *= np.interp(t, [0, 1.5, 27, 30, 50, 52, 56], [0, 1, 1, .55, .55, .8, 0])
+    bed = 1.85 * np.resize(loop, len(t))
+    bed *= np.interp(t, [0, .16, 27, 30, 50, 52, 56], [0, 1, 1, .55, .55, .8, 0])
     voices = np.zeros_like(bed)
     takes = json.loads((SCENES / "voices.json").read_text())
     cues = [(4, "yu5"), (8.7, "jjyu5"), (23.7, "dang1"), (31, "seu2"),
@@ -74,7 +74,8 @@ def score(loop):
         raw = base64.b64decode(takes[key].split(",")[1])
         rate, pcm = wavfile.read(io.BytesIO(raw))
         clip = signal.resample_poly(pcm.astype(float), RATE, rate)
-        clip *= min(.80 / abs(clip).max(), .105 / clip.std())
+        # Raise quiet syllables without hard clipping the consonants.
+        clip = .88 * np.tanh(clip * (.20 / clip.std()))
         start = round(at * RATE)
         voices[start:start+len(clip)] = clip
         end = at + len(clip) / RATE
@@ -99,7 +100,9 @@ if __name__ == "__main__":
         write(wav, loop)
         encode("-i", wav, "-b:a", "96k", SCENES / "oars.mp3")
         write(wav, score(loop))
+        # A standalone soundtrack also works in browsers without inline video.
+        encode("-i", wav, "-b:a", "128k", SCENES / "ruian-ink.mp3")
         output = Path(tmp) / "mix.mp4"
         encode("-i", film, "-i", wav, "-map", "0:v", "-map", "1:a", "-c:v", "copy",
-               "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", output)
+               "-af", "pan=stereo|c0=c0|c1=c0", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", output)
         output.replace(film)

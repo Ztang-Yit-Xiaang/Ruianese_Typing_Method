@@ -50,20 +50,31 @@ const {renderDay, pauseDay} = (() => {
     // Let a flick pass intermediate words. Only the glyph still on screen
     // may speak once the recording is ready, even on a slow connection.
     const timer=setTimeout(async()=>{
-      await riverVoice.ready;
+      await riverVoice.loadVoices();
       if(pending===timer && cue===tone && riverVoice.has(tone))pronounce(tone,time>=29);
     },85);
     pending=timer;
   }
+  let attempt=0;
+  const retry=$("sound-retry");
   function setSound(on){
+    const id=++attempt;
+    retry.hidden=true;
     enabled=on;
+    if(on){
+      riverVoice.unlock().catch(()=>{if(id===attempt)blocked();});
+    }else clearCue();
     sound.setAttribute("aria-pressed",on);
     riverVoice.update();
-    if(!on)clearCue();
-    else riverVoice.unlock().catch(()=>setSound(false));
     syncSound();
     refresh();
   }
+  function blocked(){
+    setSound(false);
+    retry.hidden=false;
+  }
+  window.addEventListener("river-audio-blocked",blocked);
+  $("sound-again").onclick=()=>setSound(true);
   sound.onclick=()=>setSound(!enabled);
   new MutationObserver(syncSound).observe(recorder,{attributes:true,attributeFilter:["open"]});
   function showTone(time) {
@@ -218,7 +229,7 @@ const {renderDay, pauseDay} = (() => {
     expected = scrollY;
   }
   function play() {
-    if(enabled===null)setSound(true);
+    if(enabled!==false)setSound(true);
     const from = position >= .995 ? 4.4/duration : position;
     const began = performance.now();
     expected = scrollY;
@@ -232,15 +243,60 @@ const {renderDay, pauseDay} = (() => {
     toggle.classList.add("playing");
     playback = requestAnimationFrame(advance);
   }
+  // Keep play() in the original click stack. A WebView can decline the
+  // first request or start muted, in which case offer a second direct tap.
+  const resume=$("ink-resume"), track=$("ink-track"), listen=$("ink-audio");
+  function videoState(){
+    resume.hidden=!player.open || !(video.paused || video.muted || video.error);
+  }
+  function stopTrack(){
+    track.pause();
+    track.hidden=true;
+    listen.hidden=false;
+  }
+  function playFilm(){
+    stopTrack();
+    riverVoice.session();
+    video.defaultMuted=false;
+    video.muted=false;
+    if(video.error)video.load();
+    video.play().catch(()=>{if(player.open)resume.hidden=false;});
+  }
+  for(const type of ["playing","pause","volumechange","error"])video.addEventListener(type,videoState);
+  resume.onclick=playFilm;
+  video.addEventListener("play",stopTrack);
+  function listenOnly(){
+    riverVoice.session();
+    video.pause();
+    track.hidden=false;
+    listen.hidden=true;
+    resume.hidden=false;
+    track.muted=false;
+    track.currentTime=0;
+    track.play().catch(()=>track.focus()); // Native controls remain available.
+  }
+  listen.onclick=listenOnly;
+  $("sound-track").onclick=()=>{
+    pauseDay();
+    player.showModal();
+    syncSound();
+    listenOnly();
+  };
   function watch() {
     pauseDay();
     player.showModal();
     syncSound();
-    video.currentTime = 0;
-    video.play().catch(()=>{}); // Native playback controls remain available.
+    video.currentTime=0;
+    resume.hidden=false;
+    playFilm();
   }
   $("close-ink").onclick = () => player.close();
-  player.addEventListener("close", () => { video.pause(); syncSound(); refresh(); });
+  player.addEventListener("close", () => {
+    video.pause();
+    stopTrack();
+    syncSound();
+    refresh();
+  });
   $("day-expand").onclick = watch;
   toggle.onclick = () => playback ? pauseDay() : play();
   takes.forEach((take,i) => {
@@ -264,7 +320,7 @@ const {renderDay, pauseDay} = (() => {
     requestAnimationFrame(()=>toggle.focus({preventScroll:true}));
   };
   document.querySelector('nav a[href="#day"]').addEventListener("click",event=>{
-    if (!$("top").classList.contains("rolling")) {
+    if (compact || !$("top").classList.contains("rolling")) {
       event.preventDefault();
       watch();
     }
@@ -285,7 +341,10 @@ const {renderDay, pauseDay} = (() => {
   document.addEventListener("visibilitychange",()=>{
     syncSound();
     if (document.hidden) pauseDay();
-    else refresh();
+    else {
+      if(enabled && !player.open && !recorder.open)setSound(true);
+      refresh();
+    }
   });
 
   window.addEventListener("pagehide",()=>{clearCue();riverVoice.water(0);});
