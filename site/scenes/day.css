@@ -31,8 +31,9 @@
 #ink-resume,#sound-again{color:var(--accent);font-weight:600}
 #sound-retry{
   position:absolute;z-index:4;top:calc(var(--bar) + 62px);right:4%;
-  background:var(--paper);padding:4px 16px;border:1px solid var(--line);border-radius:14px
+  background:var(--paper);padding:2px 0 2px 16px;border:1px solid var(--line);border-radius:14px
 }
+#sound-dismiss{width:44px;justify-content:center;color:var(--mute);font-size:20px;margin-left:-12px}
 .teaching #sound-retry,.hero:not(.rolling) #sound-retry{display:none}
 .opening #sound-retry{top:auto;bottom:calc(2% + 56px)}
 @media(max-height:520px){#ink-player video{max-height:58svh}}
@@ -139,6 +140,9 @@ nav.immersed::after{content:"";position:absolute;inset:100% 0 auto;height:8px}
   .canal .moment .voice-tools{position:absolute;top:0;left:108%;width:max-content;flex-direction:column;gap:0}
 }
 
+.cue .swipe-hint,.swipe-sound .cue .scroll-hint{display:none}
+.swipe-sound .cue .swipe-hint{display:inline}
+
 /* Keep the sound switch accessible while the site navigation is away. */
 #river-sound{
   display:none;position:absolute;z-index:3;top:calc(var(--bar) + 12px);right:4%;
@@ -157,6 +161,7 @@ nav.immersed::after{content:"";position:absolute;inset:100% 0 auto;height:8px}
   .opening #river-sound{top:auto;bottom:max(1.5%,env(safe-area-inset-bottom))}
   .opening #river-sound[aria-pressed=false]{background:var(--ink);color:var(--paper)}
   .day-screen:not(.opening) #sound-retry{top:auto;bottom:16%;right:50%;transform:translateX(50%);width:max-content}
+  .day-screen.tone-ending #sound-retry{bottom:25%}
   .day-screen:not(.opening) #river-sound{width:42px;padding:0}
   .day-screen:not(.opening) #river-sound>span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 }

@@ -55,15 +55,23 @@ const {renderDay, pauseDay} = (() => {
     },85);
     pending=timer;
   }
-  let attempt=0;
+  let attempt=0, swipe=null;
   const retry=$("sound-retry");
-  function setSound(on){
+  async function setSound(on,early=false){
     const id=++attempt;
     retry.hidden=true;
-    enabled=on;
     if(on){
-      riverVoice.unlock().catch(()=>{if(id===attempt)blocked();});
+      // Call resume synchronously in the gesture, but only show "on" and
+      // start the river mix once the audio clock is actually running.
+      try{await riverVoice.unlock();}
+      catch{
+        if(id===attempt && !early)blocked();
+        return;
+      }
+      if(id!==attempt)return;
     }else clearCue();
+    enabled=on;
+    stage.classList.remove("swipe-sound");
     sound.setAttribute("aria-pressed",on);
     riverVoice.update();
     syncSound();
@@ -75,7 +83,49 @@ const {renderDay, pauseDay} = (() => {
   }
   window.addEventListener("river-audio-blocked",blocked);
   $("sound-again").onclick=()=>setSound(true);
+  $("sound-dismiss").onclick=()=>setSound(false);
   sound.onclick=()=>setSound(!enabled);
+
+  // Only a single-finger forward swipe on the film opts in. A scroll event
+  // may be history restoration, an anchor jump or the film's own playback.
+  const stage=screen.parentElement;
+  function canStart(){
+    return enabled===null && linked && visible && !document.hidden && !player.open &&
+      !recorder.open && phase===0 && position<55/duration;
+  }
+  function forward(touch){
+    const dy=swipe.y-touch.clientY;
+    return dy>=12 && dy>Math.abs(swipe.x-touch.clientX);
+  }
+  if(compact && navigator.maxTouchPoints>0){
+    stage.classList.add("swipe-sound");
+    const passive={passive:true};
+    stage.addEventListener("touchstart",event=>{
+      swipe=null;
+      if(!event.isTrusted || event.touches.length!==1 || !canStart())return;
+      const touch=event.touches[0];
+      swipe={x:touch.clientX,y:touch.clientY,started:false};
+    },passive);
+    stage.addEventListener("touchmove",event=>{
+      if(event.touches.length!==1){swipe=null;return;}
+      if(!swipe || swipe.started || !canStart() || !forward(event.touches[0]))return;
+      swipe.started=true;
+      setSound(true,true);
+    },passive);
+    stage.addEventListener("touchend",event=>{
+      // Some browsers grant activation only at touchend. Retry in that
+      // event even if the earlier promise is still pending.
+      if(swipe && canStart() && (swipe.started || forward(event.changedTouches[0])))setSound(true);
+      swipe=null;
+    },passive);
+    stage.addEventListener("touchcancel",()=>{
+      if(swipe?.started && enabled===null)attempt++;
+      swipe=null;
+    },passive);
+    stage.querySelector(".cue").addEventListener("click",event=>{
+      if(event.isTrusted && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && canStart())setSound(true);
+    });
+  }
   new MutationObserver(syncSound).observe(recorder,{attributes:true,attributeFilter:["open"]});
   function showTone(time) {
     const {tone,index}=riverToneAt(time);
@@ -229,7 +279,7 @@ const {renderDay, pauseDay} = (() => {
     expected = scrollY;
   }
   function play() {
-    if(enabled!==false)setSound(true);
+    if(enabled!==false || !retry.hidden)setSound(true);
     const from = position >= .995 ? 4.4/duration : position;
     const began = performance.now();
     expected = scrollY;
@@ -339,6 +389,7 @@ const {renderDay, pauseDay} = (() => {
     }).observe(screen);
   }
   document.addEventListener("visibilitychange",()=>{
+    if(document.hidden){swipe=null;attempt++;}
     syncSound();
     if (document.hidden) pauseDay();
     else {
