@@ -10,10 +10,6 @@ function measureJourney() {
   const y = scrollY - start;
   return {start, film, lesson, length, y};
 }
-function ramp(value) {
-  const x = Math.min(1, Math.max(0, value));
-  return x * x * (3 - 2 * x);
-}
 const renderJourney = (() => {
   const hero = $("top"), stage = hero.querySelector(".stage");
   const intro = stage.querySelector(".intro"), cue = stage.querySelector(".cue");

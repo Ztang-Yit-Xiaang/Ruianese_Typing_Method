@@ -11,7 +11,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23b43b2c'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='white' font-family='sans-serif'%3E瑞%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="scenes/site.css?v=river-voice">
 <link rel="stylesheet" href="scenes/journey.css?v=steady-river">
-<link rel="stylesheet" href="scenes/day.css?v=phone-sound">
+<link rel="stylesheet" href="scenes/day.css?v=first-swipe">
 </head>
 <body>
 
@@ -54,8 +54,9 @@
         <span class="sound-on"><span class="zh">關閉聲音</span><span class="en">Mute</span></span>
       </button>
       <div id="sound-retry" role="status" hidden>
-        <button id="sound-again"><span class="zh">點此重試播放</span><span class="en">Retry sound</span></button>
+        <button id="sound-again"><span class="zh">點一下聽瑞安話</span><span class="en">Tap for sound</span></button>
         <button id="sound-track" aria-haspopup="dialog"><span class="zh">單獨聽原聲</span><span class="en">Audio only</span></button>
+        <button id="sound-dismiss"><span aria-hidden="true">×</span><span class="sr-only"><span class="zh">保持靜音</span><span class="en">Stay muted</span></span></button>
       </div>
       <div class="day-info" inert>
         <div class="moment" data-time="0">
@@ -114,7 +115,10 @@
         </div>
       </div>
     </div>
-    <a class="cue" href="#journey"><span class="zh">捲動探索</span><span class="en">Scroll to explore</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></a>
+    <a class="cue" href="#journey">
+      <span class="scroll-hint"><span class="zh">捲動探索</span><span class="en">Scroll to explore</span></span>
+      <span class="swipe-hint"><span class="zh">上滑聽瑞安話</span><span class="en">Swipe up for sound</span></span>
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></a>
     <div class="lesson" role="region" aria-label="輸入示範 · Typing demo">
       <div class="sequence" aria-hidden="true"></div>
       <div class="matches" aria-hidden="true"></div>
@@ -600,6 +604,11 @@ fetch("data/lexicon.json?v=jjyu5").then(r => r.json()).then(lex => {
 });
 
 // ---- reading progress and tone contours ----
+// Both the tone chart and river use this curve, even on a restored scroll position.
+function ramp(value) {
+  const x = Math.min(1, Math.max(0, value));
+  return x * x * (3 - 2 * x);
+}
 const motion = matchMedia("(prefers-reduced-motion: no-preference)");
 const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
 const nav = document.querySelector("nav");
@@ -664,7 +673,7 @@ document.querySelectorAll(".tone svg").forEach(svg => {
 <script src="scenes/voices.js?v=phone-sound"></script>
 <script src="scenes/controls.js?v=river-voice"></script>
 <script src="scenes/estuary.js?v=oars"></script>
-<script src="scenes/day.js?v=phone-sound"></script>
-<script src="scenes/journey.js?v=steady-river"></script>
+<script src="scenes/day.js?v=first-swipe"></script>
+<script src="scenes/journey.js?v=first-swipe"></script>
 </body>
 </html>
