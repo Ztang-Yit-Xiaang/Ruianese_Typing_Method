@@ -55,21 +55,37 @@ const riverVoice = (() => {
       }
     }catch{}
   }
-  const ready=fetch("scenes/voices.json?v=boat-yu5").then(r=>r.json()).then(data=>{
-    for(const tone of words){
-      const value=data[tone.reading];
-      if(typeof value==="string" && value.startsWith("data:audio/wav;base64,")) shared[tone.reading]=value;
-    }
-    update();
-  }).catch(()=>{});
+  let loadingVoices;
+  function loadVoices(){
+    return loadingVoices??=fetch("scenes/voices.json?v=boat-yu5").then(r=>r.json()).then(data=>{
+      for(const tone of words){
+        const value=data[tone.reading];
+        if(typeof value==="string" && value.startsWith("data:audio/wav;base64,")) shared[tone.reading]=value;
+      }
+      update();
+    }).catch(()=>{loadingVoices=null;});
+  }
+  loadVoices();
+
+  // Request media output only after a playback action. Leave routing to
+  // the system on older browsers and while using the microphone.
+  function session(type="playback"){
+    try{
+      if(navigator.audioSession && navigator.audioSession.type!==type)navigator.audioSession.type=type;
+    }catch{} // Some embedded browsers expose a read-only session.
+  }
+  const native=new Audio();
+  native.preload="none";
   function stop(){
     serial++;
     cancelAnimationFrame(frame);
+    native.onended=null;
+    native.pause();
     if(source){source.stop();source=null;}
     mix();
   }
   function clock(){
-    if(!context)context=new AudioContext();
+    if(!context || context.state==="closed")context=new (window.AudioContext || window.webkitAudioContext)();
     return context;
   }
   // The river has its own gain and loop. Stopping a syllable must never
@@ -77,7 +93,7 @@ const riverVoice = (() => {
   let loop, loading, waterBuffer, volume, level=0;
   function mix(){
     if(!volume)return;
-    volume.gain.setTargetAtTime(level*(source ? .26 : 1),context.currentTime,!level || source ? .025 : .13);
+    volume.gain.setTargetAtTime(level*(source ? .26 : 1)*1.75,context.currentTime,!level || source ? .025 : .13);
   }
   async function water(next,seconds){
     if(next===level)return;
@@ -112,60 +128,93 @@ const riverVoice = (() => {
     finally{loading=false;}
   }
   const clips=new Map();
-  async function decode(audio,tone,data){
+  // The recorder writes a 44-byte WAV header followed by mono PCM16.
+  // Apply the film's soft limiter to a playback copy, never the saved take.
+  function clipFor(tone,data){
     const cached=clips.get(tone);
     if(cached?.data===data)return cached;
     const bytes=Uint8Array.from(atob(data.split(",")[1]),ch=>ch.charCodeAt(0));
-    const buffer=await audio.decodeAudioData(bytes.buffer);
-    let peak=0,power=0;
-    const pcm=buffer.getChannelData(0);
-    for(const v of pcm){peak=Math.max(peak,Math.abs(v));power+=v*v;}
-    const gain=Math.min(8,.8/peak,.105/Math.sqrt(power/pcm.length));
-    const clip={data,buffer,gain};
+    const header=new DataView(bytes.buffer);
+    if(header.getUint32(36)===0x64617461 && header.getUint16(34,true)===16){
+      const pcm=new Int16Array(bytes.buffer,44);
+      let power=0;
+      for(const sample of pcm)power+=sample*sample;
+      const gain=Math.min(16/32768,.20/Math.sqrt(power/pcm.length));
+      for(let i=0;i<pcm.length;i++)pcm[i]=28835*Math.tanh(pcm[i]*gain);
+    }
+    const clip={data,bytes};
     clips.set(tone,clip);
     return clip;
   }
   async function unlock(){
-    await clock().resume();
+    session();
+    const audio=clock();
+    if(audio.state==="running")return;
+    let timer;
+    try{
+      // A denied resume can stay pending in a web view. Offer another
+      // explicit tap instead of displaying a permanently enabled switch.
+      await Promise.race([audio.resume(),new Promise((_,reject)=>{timer=setTimeout(reject,2200);})]);
+      if(audio.state!=="running")throw Error("Audio interrupted");
+    }finally{clearTimeout(timer);}
   }
   async function play(tone,draw,data=get(tone)){
     stop();
     const id=serial;
     const move=p=>draw(motion.matches?p:1);
     move(0);
-    let duration=1.25,readTime=()=>performance.now()/1000;
-    if(data){
-      try {
-        const audio=clock();
-        await audio.resume();
-        const {buffer,gain}=await decode(audio,tone,data);
-        if(serial!==id)return;
-        source=audio.createBufferSource();
-        source.buffer=buffer;
-        const voice=audio.createGain();
-        voice.gain.value=gain;
-        source.connect(voice).connect(audio.destination);
-        mix();
-        duration=buffer.duration;
-        readTime=()=>audio.currentTime;
-      }catch{
-        if(serial!==id)return;
-        const msg=tr("播放失敗，請重新匯入錄音","Playback failed. Import the clip again.");
-        if(dialog.open)notice.textContent=msg;
-        else for(const el of document.querySelectorAll(".voice-status"))el.textContent=msg;
-        source=null;
+    try{
+      // Taps on a phone use the native media player when no river mix is
+      // running. Start playback within the tap, before any asynchronous work.
+      const direct=!level && ((data && navigator.maxTouchPoints>0) || !window.AudioContext);
+      const resume=direct ? null : unlock();
+      if(!data){
+        await Promise.all([resume,loadVoices()]);
+        if(id!==serial)return;
+        data=get(tone);
+        if(!data)throw Error("Missing take");
       }
-    }
-    const start=readTime();
-    if(source)source.start(start);
-    function tick(){
+      if(!direct)await resume;
       if(id!==serial)return;
-      const p=Math.min(1,Math.max(0,(readTime()-start)/duration));
-      move(p);
-      if(p<1)frame=requestAnimationFrame(tick);
-      else {source=null;mix();}
+      const clip=clipFor(tone,data);
+      let progress;
+      if(direct){
+        session();
+        native.src=wavURL(clip.bytes);
+        native.muted=false;
+        native.onended=()=>{if(id===serial){cancelAnimationFrame(frame);move(1);}};
+        await native.play();
+        if(id!==serial)return;
+        progress=()=>native.duration ? native.currentTime/native.duration : 0;
+      }else{
+        const audio=clock();
+        clip.buffer??=await audio.decodeAudioData(clip.bytes.slice().buffer);
+        if(id!==serial)return;
+        source=audio.createBufferSource();
+        source.buffer=clip.buffer;
+        source.connect(audio.destination);
+        mix();
+        const start=audio.currentTime;
+        source.start(start);
+        progress=()=>(audio.currentTime-start)/clip.buffer.duration;
+      }
+      function tick(){
+        if(id!==serial)return;
+        const p=Math.min(1,Math.max(0,progress()));
+        move(p);
+        if(p<1)frame=requestAnimationFrame(tick);
+        else {source=null;mix();}
+      }
+      tick();
+    }catch{
+      if(id!==serial)return;
+      stop();
+      move(1);
+      const msg=tr("請再點一次播放","Tap again to play");
+      if(dialog.open)notice.textContent=msg;
+      else for(const el of document.querySelectorAll(".voice-status"))el.textContent=msg;
+      if(level)window.dispatchEvent(new Event("river-audio-blocked"));
     }
-    tick();
   }
 
   // Standardize short takes as mono PCM. Keep a little air on either side
@@ -192,6 +241,9 @@ const riverVoice = (() => {
     short(20,1);short(22,1);long(24,rate);long(28,rate*2);short(32,2);short(34,16);
     text(36,"data");long(40,n*2);
     for(let i=0;i<n;i++)view.setInt16(44+i*2,Math.min(1,Math.max(-1,samples[start+i]))*32767,true);
+    return wavURL(bytes);
+  }
+  function wavURL(bytes){
     let s="";
     for(let i=0;i<bytes.length;i+=8192)s+=String.fromCharCode(...bytes.subarray(i,i+8192));
     return "data:audio/wav;base64,"+btoa(s);
@@ -222,6 +274,7 @@ const riverVoice = (() => {
     const id=++request;
     busy=true;update();
     let stream;
+    session("auto");
     try{
       notice.textContent=tr("等待麥克風權限…","Waiting for microphone access…");
       stream=await navigator.mediaDevices.getUserMedia({audio:true});
@@ -315,5 +368,5 @@ const riverVoice = (() => {
   });
   window.addEventListener("pagehide",()=>{request++;endCapture();stop();});
   update();
-  return {play,stop,update,unlock,water,ready,boat,has:tone=>!!get(tone)};
+  return {play,stop,update,unlock,session,water,loadVoices,boat,has:tone=>!!get(tone)};
 })();
